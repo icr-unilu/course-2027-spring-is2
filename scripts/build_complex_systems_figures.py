@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Build the plots for T-13."""
+"""Build the plots and worked network examples for T-13 and T-14."""
+from itertools import combinations
+from math import cos, pi, sin
 from pathlib import Path
 
 from diagram_support import ACCENT, INK, text, save_svg
@@ -106,6 +108,83 @@ def logistic_plots():
     save_svg(destination / "logistic-bifurcation.svg", plot, 363)
 
 
+def draw_network(positions, edges, source=None, shortcuts=(), centre=None):
+    marked = set(shortcuts)
+    picture = [
+        line(positions[a], positions[b], ACCENT if (a, b) in marked else INK,
+             4 if (a, b) in marked else 2.5)
+        for a, b in sorted(edges)
+    ]
+    for node, position in enumerate(positions):
+        color = ACCENT if node == source else "#edf3f4"
+        picture.append(dot(position, 12, color, INK))
+        if node == centre:
+            picture.append(text(position[0] - 25, position[1] + 8, "A", 26))
+    return "".join(picture)
+
+
+def ring(n, centre_x, centre_y, radius):
+    return [
+        (centre_x + radius * sin(2 * pi * i / n),
+         centre_y - radius * cos(2 * pi * i / n))
+        for i in range(n)
+    ]
+
+
+def metrics(n, edges):
+    neighbours = [set() for _ in range(n)]
+    for a, b in edges:
+        neighbours[a].add(b)
+        neighbours[b].add(a)
+    total_distance = 0
+    clustering = 0.0
+    for node, adjacent in enumerate(neighbours):
+        pairs = list(combinations(adjacent, 2))
+        if pairs:
+            clustering += sum(b in neighbours[a] for a, b in pairs) / len(pairs)
+        reached = {node: 0}
+        queue = [node]
+        for a in queue:
+            for b in neighbours[a] - reached.keys():
+                reached[b] = reached[a] + 1
+                queue.append(b)
+        if len(reached) != n:
+            raise ValueError("The mean shortest path here requires a connected graph.")
+        total_distance += sum(reached.values())
+    return clustering / n, total_distance / (n * (n - 1))
+
+
+def network_plots():
+    destination = IMAGES / "T-14"
+    path = [(65 + i * 75, 164) for i in range(6)]
+    star = [(740, 164), *ring(5, 740, 164, 92)]
+    compare = draw_network(path, {(i, i + 1) for i in range(5)}, source=0)
+    compare += draw_network(star, {(0, i) for i in range(1, 6)}, source=1)
+    compare += text(252, 50, "Path", 28) + text(740, 50, "Star", 28)
+    save_svg(destination / "same-rule.svg", compare, 285)
+
+    positions = [(500, 140), (250, 50), (730, 50), (510, 255)]
+    clustering = draw_network(positions, {(0, 1), (0, 2), (0, 3), (1, 2)},
+                              centre=0, shortcuts={(1, 2)})
+    save_svg(destination / "clustering.svg", clustering, 280)
+
+    n = 20
+    lattice = {tuple(sorted((i, (i + jump) % n))) for i in range(n) for jump in (1, 2)}
+    removed = {(0, 2), (6, 8), (12, 14)}
+    added = {(0, 10), (6, 16), (2, 12)}
+    rewired = (lattice - removed) | added
+    compare = ""
+    for centre, edges, marked, title in [
+        (245, lattice, (), "Ring lattice"),
+        (755, rewired, added, "Three rewired edges"),
+    ]:
+        compare += draw_network(ring(n, centre, 195, 115), edges, shortcuts=marked)
+        c, length = metrics(n, edges)
+        compare += text(centre, 40, title, 30)
+        compare += text(centre, 360, f"Clustering {c:.2f}  ·  Mean path {length:.2f}", 25)
+    save_svg(destination / "shortcuts.svg", compare, 388)
+
 
 if __name__ == "__main__":
     logistic_plots()
+    network_plots()
