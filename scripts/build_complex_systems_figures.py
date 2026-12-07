@@ -154,6 +154,23 @@ def metrics(n, edges):
     return clustering / n, total_distance / (n * (n - 1))
 
 
+def flock_neighbours():
+    # Coordinates are illustrative. Scaling preserves every distance rank.
+    offsets = [(18, -8), (-23, 8), (49, 12), (-46, -23),
+               (12, 49), (-13, -52), (81, -26), (-92, 24)]
+    bird = "M-9 -5 Q-3 -5 0 0 Q4 -8 12 -8 Q6 -4 1 4 Q-4 0 -9 -5Z"
+    marks = []
+    for centre, scale, label in [(248, 1, "Compact flock"), (746, 2, "Same flock, spread out")]:
+        marks.append(text(centre, 28, label, 26))
+        marks.append(f'<circle cx="{centre}" cy="150" r="65" fill="#edf3f4" '
+                     'stroke="#647b80" stroke-width="2" stroke-dasharray="6 4"/>')
+        for dx, dy in [(0, 0), *offsets]:
+            color = ACCENT if (dx, dy) == (0, 0) else INK
+            x, y = centre + scale * dx, 150 + scale * dy
+            marks.append(f'<path d="{bird}" transform="translate({x} {y})" fill="{color}"/>')
+    save_svg(IMAGES / "T-14/flock-neighbours.svg", "".join(marks), 270)
+
+
 def network_plots():
     destination = IMAGES / "T-14"
     path = [(65 + i * 75, 164) for i in range(6)]
@@ -188,3 +205,4 @@ def network_plots():
 if __name__ == "__main__":
     logistic_plots()
     network_plots()
+    flock_neighbours()

@@ -1,4 +1,4 @@
-#import "@preview/touying:0.7.4": themes, speaker-note
+#import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme, lesson-table
 #import "slide-components.typ": lead, caption, pair, card
@@ -8,12 +8,6 @@
 #show: embodied-theme.with([Robot Learning])
 
 #title-slide()
-
-#speaker-note[
-  90 minutes. Allow 18 min for learning targets and imitation, 25 min for the
-  decision model, 27 min for Q-learning including a worked update, and 20 min
-  for evaluation and transfer.
-]
 
 = What Can a Robot Learn?
 
@@ -64,16 +58,11 @@ Demonstrations can also provide labelled actions for learning a policy.
 
 #caption[For the learning example, the 2 and 3 are route-planning costs. We specify environment rewards separately.]
 
-#speaker-note[
-  Use a tabular toy environment. At each waypoint, legal actions are moves to
-  neighbouring waypoints. At C, Dock ends an episode successfully. A collision
-  can end an episode unsuccessfully in a stochastic extension used later.
-]
-
 == An Episodic Decision Model
 
-- *State* $s$: current waypoint or the terminal state after docking.
-- *Action* $a$: move to a legal neighbour, or dock at C.
+#lead[One episode ends when the delivery robot docks]
+
+- At waypoint $s$, choose action $a$ from the legal moves. At C the robot can also dock.
 - *Transition* $P(s' | s,a)$: probability of the next state.
 - *Reward* $r$: scalar feedback observed after the action.
 
@@ -100,24 +89,11 @@ The features given to a policy determine what distinctions it can make.
 
 #align(center)[$ G_t = r_(t+1) + gamma r_(t+2) + gamma^2 r_(t+3) + dots $]
 
-#speaker-note[
-  In an episode the sum stops at termination; equivalently, pad later rewards
-  with zeros. Ask why arriving at C and docking give different outcomes.
-  A physical collision would need explicit evaluation, regardless of the reward.
-]
-
 == A Delivery Episode
 
 #delivery-episode()
 
 #caption[Each arrow shows the action and the reward it produces. Reaching C still leaves the docking action to be taken.]
-
-#speaker-note[
-  With gamma equal to 0.9, the return before taking the first move is
-  −0.10 + 0.9 × (−0.10) + 0.9² × 1 = 0.62. Before moving from B,
-  the return along the same episode is 0.80. Ask students which transition
-  reaches a terminal state before presenting the Q-learning update.
-]
 
 == What Does Q Represent?
 
@@ -161,13 +137,6 @@ $Q^*(s,a)$ uses optimal subsequent decisions. A greedy policy selects a legal ac
 #v(0.4em)
 Compute the target and the updated action value. How would the target change on a successful docking transition?
 
-#speaker-note[
-  Allow four minutes. The target for the move is -0.10 + 0.90 × 0.80 = 0.62.
-  The updated value is 0.20 + 0.50 × (0.62 - 0.20) = 0.41.
-  Reaching C is nonterminal here. The subsequent docking transition is
-  terminal, so its target is the docking reward, +1.
-]
-
 == Worked Update and Exploration
 
 #align(center)[$ y = -0.10 + 0.90 times 0.80 = 0.62 $]
@@ -179,11 +148,6 @@ For successful docking, the target is $y=+1$.
 - *Exploit:* choose an action with the highest current value.
 - *Explore:* sometimes try a different available action to gather evidence.
 - In simulation, an $epsilon$-greedy strategy chooses a random legal action with probability $epsilon$, and a greedy action otherwise.
-
-#speaker-note[
-  Keep exploratory behaviour in the toy simulation for this exercise. The
-  safety requirements of an actual robot are a separate engineering concern.
-]
 
 = Evaluation and Transfer
 
@@ -199,18 +163,11 @@ For successful docking, the target is $y=+1$.
 
 == What Counts as an Improvement?
 
+#lead[Would you use a faster policy if it also increased collision frequency?]
+
 - Compare against a baseline, such as a hand-designed docking controller.
 - Use held-out starting positions and conditions. Repeat across episodes and, when the method is stochastic, across training seeds.
 - Report delivery success, collision or intervention rate, and time to successful delivery separately.
-
-#v(0.5em)
-#lead[Would you use a faster policy if it also increased collision frequency?]
-
-#speaker-note[
-  Have students choose one baseline, a test environment variation (for example
-  a different friction setting), and a metric with a clear denominator. Discuss
-  why time measured only for successful runs must be read alongside success rate.
-]
 
 == Planning, Control and Learning at Belval
 

@@ -1,4 +1,4 @@
-#import "@preview/touying:0.7.4": themes, speaker-note
+#import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme, lesson-table
 #import "slide-components.typ": lead, caption, pair, card, code
@@ -8,12 +8,6 @@
 
 #title-slide()
 
-#speaker-note[
-  90 minutes. Allow 15 min for the planning model, 20 min for search, 35 min for
-  symbolic actions including the tracing exercise, and 20 min for execution.
-  Keep the PDDL excerpt at reading level and use the same route throughout.
-]
-
 = What Is a Plan?
 
 == The Delivery Goal
@@ -22,16 +16,12 @@
 
 #caption[The robot starts at A carrying a parcel. It must leave the parcel at C.]
 
-#speaker-note[
-  Ask for a valid route and a valid delivery plan. A robot can reach C while
-  still carrying the parcel. Use the difference to motivate goal conditions.
-]
-
 == State, Actions and Goal
 
-- *State:* facts that distinguish situations relevant to the task, such as robot location and door status.
+#lead[What must change for the parcel to count as delivered?]
+
+- *Initial state:* facts at the start, including location and door status.
 - *Actions:* choices available in a state, with specified effects and optionally costs.
-- *Initial state:* the starting facts of this instance.
 - *Goal:* a condition on the final state, such as #raw("Delivered(parcel, C)").
 
 #v(0.35em)
@@ -92,13 +82,6 @@ A consistent heuristic satisfies $h(n) <= c(n,n') + h(n')$ and $h("goal")=0$. Wi
 #v(0.4em)
 Expand B and insert C with $g=4$ and $h=0$. Pop C next. The route is A → B → C with cost 4.
 
-#speaker-note[
-  Reveal the answer orally or cover the lower line. For the full example,
-  h(A)=3, h(B)=2, h(D)=2, h(C)=0. Explain the frontier after expanding B and why
-  the return to A cannot improve its best path cost. Setting h=0 recovers
-  uniform-cost search.
-]
-
 = Symbolic Action Models
 
 == When a Waypoint Is No Longer Enough
@@ -131,11 +114,6 @@ A state can encode several relevant facts together.
 
 #caption[Opening the door removes `ClosedBC` and adds `PassableBC`. The robot stays at B and keeps carrying the parcel.]
 
-#speaker-note[
-  Point at the facts that persist and the fact that changes. Before moving
-  on, ask which precondition for MoveBC this action supplies.
-]
-
 == Three Operators for Parcel Delivery
 
 #lesson-table((1.1fr, 1.9fr, 1.5fr, 1.25fr),
@@ -148,13 +126,9 @@ A state can encode several relevant facts together.
 #v(0.45em)
 These are grounded actions for the Belval instance. #raw("Delivered") abbreviates #raw("Delivered(parcel, C)").
 
-#speaker-note[
-  The map supplies the connected corridors. For the short-route trace,
-  MoveAB requires At(A), adds At(B), and deletes At(A). Other moves can be
-  defined analogously and tested in the detour exercise.
-]
-
 == Exercise: Trace the State
+
+#lead[MoveAB takes the robot from A to B and leaves the door closed]
 
 #code[#raw("Initial: {At(A), Carrying, ClosedBC}\nGoal:    {Delivered}", block: true)]
 
@@ -162,12 +136,7 @@ These are grounded actions for the Belval instance. #raw("Delivered") abbreviate
 2. At B, can the robot apply #raw("MoveBC") immediately?
 3. Find a valid plan via the door and write the facts after #raw("Drop").
 
-#speaker-note[
-  Allow seven minutes. After MoveAB: At(B), Carrying, ClosedBC. MoveBC is
-  inapplicable until OpenDoor adds PassableBC. The short-route plan is
-  MoveAB, OpenDoor, MoveBC, Drop. Final state: At(C), PassableBC, Delivered.
-  Ask students to distinguish applicability, validity and optimality.
-]
+#caption[Check your trace: the final state contains At(C), PassableBC and Delivered.]
 
 == Reading a PDDL Action
 
@@ -176,11 +145,6 @@ These are grounded actions for the Belval instance. #raw("Delivered") abbreviate
 #code[#raw("(:action move\n :parameters (?from ?to)\n :precondition (and (at ?from) (passable ?from ?to))\n :effect (and (not (at ?from)) (at ?to)))", block: true)]
 
 The domain defines predicates and action schemas. The problem supplies objects, initial facts and a goal#cite(label("mcdermott1998pddl")).
-
-#speaker-note[
-  This is a schema excerpt. Mention that a full domain also declares predicates
-  and that a concrete instance binds the parameters to objects such as b and c.
-]
 
 == Try It: A Route Query in tuProlog
 
@@ -191,14 +155,6 @@ The domain defines predicates and action schemas. The problem supplies objects, 
 In the #link("https://tuprolog.github.io/2p-kt/web-ide/")[*tuProlog Web IDE*], run #raw("via(Mid).") for all answers. Remove #raw("passable(b,c).") and run it again.
 
 #caption[#link("https://github.com/tuProlog")[tuProlog projects] · #link("https://github.com/tuProlog/2p-kt")[2P-Kt engine]]
-
-#speaker-note[
-  Optional five-minute bridge to Logic and Computation. Load the clauses as
-  the theory and enter via(Mid). as the query. The solutions are b and d.
-  Removing passable(b,c). leaves d. The rule checks two-hop reachability
-  from A in a fixed set of facts. It neither searches for an optimal route
-  nor models the action of opening the door.
-]
 
 = Executing a Plan
 
@@ -212,18 +168,14 @@ In the #link("https://tuprolog.github.io/2p-kt/web-ide/")[*tuProlog Web IDE*], r
 
 == Monitor, Update, Replan
 
+#lead[What should the robot do when the door stays shut?]
+
 - *Monitor:* check that the next step is applicable and that executed steps have the expected outcome.
 - *Update:* record the current location and that crossing B–C is unavailable.
 - *Replan:* from B, travel back through A and D to C, then drop the parcel.
 
 #v(0.45em)
 #belval-map(door: "blocked", detour: true, height: 4.35cm)
-
-#speaker-note[
-  In the model, represent the blockage as an availability constraint on the
-  crossing. Merely marking the door closed would allow the planner to propose
-  OpenDoor again and repeat the failed plan. The detour travel cost from B is 8.
-]
 
 == Sequence, Replanning or Policy?
 
@@ -239,10 +191,8 @@ A closed-loop motion controller still executes each movement.
 
 == Planning Decisions at Belval
 
-- Formulate the goal as delivered cargo, and represent the relevant state.
-- Search the route graph when edge availability is known.
-- Model door operations explicitly when actions can change access.
-- Check outcomes during execution and update the plan when the world changes.
-
-#v(0.45em)
 #lead[How does the robot find and follow a feasible route for the next move in its plan?]
+
+- Formulate the goal as delivered cargo, and represent the relevant state.
+- Search the route graph and model door operations that change access.
+- Check outcomes during execution and update the plan when the world changes.

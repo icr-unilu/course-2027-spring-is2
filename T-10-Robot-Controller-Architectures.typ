@@ -1,4 +1,4 @@
-#import "@preview/touying:0.7.4": themes, speaker-note
+#import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme, lesson-table
 #import "slide-components.typ": lead, caption, pair, card
@@ -8,12 +8,6 @@
 #show: embodied-theme.with([Robot Controller Architectures])
 
 #title-slide()
-
-#speaker-note[
-  90 minutes. Allow 20 min for deliberative control, 30 min for reactive and
-  behaviour-based control, and 40 min for hybrid control including the exercise.
-  Keep the person-in-the-corridor case fixed across architectures.
-]
 
 = Deliberative Control
 
@@ -46,12 +40,11 @@ A central model supports reasoning across multiple actions. Planning latency and
 
 == Where Deliberation Helps
 
+#lead[What should happen if an obstacle appears while the planner is still searching?]
+
 - The robot can look ahead to avoid a route that ends at a blocked door.
 - Explicit action models expose why opening the door must precede crossing it.
 - The plan gives the executive a sequence whose progress it can check.
-
-#v(0.45em)
-#lead[What should happen if an obstacle appears while the planner is still searching?]
 
 = Reactive and Behaviour-Based Control
 
@@ -62,12 +55,6 @@ A central model supports reasoning across multiple actions. Planning latency and
 - A simple rule can reduce speed or stop when clearance drops.
 - The controller may maintain local state, including filtered readings or a current mode.
 - Local feedback may leave the robot waiting at an obstruction that requires a different route.
-
-#speaker-note[
-  Recall Braitenberg. Its simplest form is memoryless, while a reactive design
-  more generally may include state. Keep the distinction between e.g. reactive
-  obstacle handling and a deliberative search over a world model.
-]
 
 == Behaviour-Based Decomposition
 
@@ -98,41 +85,22 @@ Behaviours can have different activation conditions and propose conflicting comm
 2. Pick a command under stop-priority arbitration when clearance is critically low.
 3. Explain how the robot might get moving again.
 
-#speaker-note[
-  Give students four minutes. Fusion yields (0,0). With an active stop
-  response, the stop command wins. If the obstruction persists, the executive
-  should ask for another route after the robot has stopped. If clearance is
-  restored, the controller can resume the current skill. This is a simplified
-  teaching example about coordination.
-]
-
 == Subsumption
+
+#lead[Which command reaches the wheels when both behaviours are active?]
 
 - Build layers that implement progressively richer competences.
 - Behaviours can run concurrently in asynchronous modules.
 - Higher layers can inhibit inputs or suppress outputs of lower layers. Lower layers can resume their ordinary role when the override is released.
 
 #v(0.45em)
-Brooks's design provides a concrete way to organise and coordinate behaviours#cite(label("brooks1986layered")).
-
-#speaker-note[
-  Draw two concurrent modules and a signal that temporarily substitutes a
-  different output. Subsumption's higher layers are levels of competence.
-  A safety-priority arbitration rule from the previous slide is a separate
-  design decision, so avoid presenting it as a rule about layer numbering.
-]
+In Lab 02 a proximity reading of 0.25 triggers avoidance at a threshold of 0.18. Raise it to 0.30. Which skill now controls the wheels?
 
 == How Subsumption Can Override an Output
 
 #subsumption-example()
 
 #caption[S marks output suppression. The upper layer can substitute its command when its override is active. The lower layer continues to run#cite(label("brooks1986layered")).]
-
-#speaker-note[
-  Simplified signal path inspired by the subsumption diagram in STAI AI-101.
-  The example illustrates communication between layers. A separate safety
-  rule may still command a stop whenever the minimum clearance is breached.
-]
 
 = Hybrid Control
 
@@ -143,6 +111,8 @@ Brooks's design provides a concrete way to organise and coordinate behaviours#ci
 #caption[One hybrid architecture. The planner selects tasks, the executive invokes and monitors skills, and motion control closes the fast loop.]
 
 == The Executive Connects Decisions
+
+#lead[What can the next skill assume when the current one finishes?]
 
 - Start the next skill when its preconditions are met.
 - Interpret skill status such as running, succeeded or blocked.
@@ -170,14 +140,6 @@ These responses can run at different rates while cooperating on the same deliver
 1. Define the signal that the door skill sends to the executive.
 2. Choose when the executive should ask for a different route.
 3. Explain which component can keep the robot stationary while it waits.
-
-#speaker-note[
-  Give pairs eight minutes. Example: report skill failure with reason and
-  timestamp after the door fails to reach the expected open state. Once the
-  executive has evidence that crossing is unavailable, update the route state
-  and request a new plan from B. Motion control holds position during this work.
-  Ask what would change if a pedestrian temporarily blocked an open corridor.
-]
 
 == Comparing Controller Architectures
 

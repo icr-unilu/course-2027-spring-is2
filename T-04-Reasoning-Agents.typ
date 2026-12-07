@@ -1,36 +1,9 @@
-#import "@preview/touying:0.7.4": *
-#import themes.metropolis: *
-#import "utils.typ": *
+#import "@preview/touying:0.7.4": themes
+#import themes.metropolis: title-slide
+#import "themes/embodied.typ": embodied-theme
 #import "diagrams.typ": agent-environment
 
-#let pdfpc-config = pdfpc.config(duration-minutes: 90, last-minutes: 5)
-#show: metropolis-theme.with(
-  aspect-ratio: "16-9",
-  footer: self => self.info.institution,
-  config-common(
-    preamble: pdfpc-config,
-    show-bibliography-as-footnote: bibliography(title: none, "bibliography.bib"),
-  ),
-  config-info(
-    title: [Intelligent Systems 2],
-    subtitle: [Reasoning Agents],
-    author: author_list(((
-      first_author("Matteo Magnini"), "matteo.magnini@uni.lu"),
-      ("Souvick Das", "souvick.das@uni.lu"),
-    ),
-      logo: "images/logo_unilu_fr.svg", width: 20%),
-    date: [Summer Semester 2026/2027],
-    institution: [University of Luxembourg],
-    logo: context {
-      if utils.slide-counter.get().first() > 1 {
-        align(right, image("images/logo_unilu_short.svg", height: 1cm))
-      }
-    },
-  ),
-)
-#set text(font: "Fira Sans", weight: "light", size: 20pt)
-#set par(leading: 0.65em)
-#show footnote.entry: set text(size: 0.65em)
+#show: embodied-theme.with([Reasoning Agents], duration: 90)
 
 
 #import "slide-components.typ": lead, caption, pair, card, code

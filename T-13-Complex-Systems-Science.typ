@@ -4,7 +4,7 @@
 #import "slide-components.typ": lead, caption, pair, card
 #import "themes/robotics-diagrams.typ": belval-map, double-bridge
 
-#show: embodied-theme.with([Complex Systems Science 101])
+#show: embodied-theme.with([Complex Systems Science 101], duration: 55)
 
 // Shared CSS meeting (55 min for this deck + 35 min for T-14):
 // Use the opening, the two-scale comparison and the Belval queue example.
@@ -52,7 +52,7 @@ Measure the macro pattern as the fraction of crossings on each branch over time.
 )
 
 #v(0.5em)
-The queue is an *emergent* pattern. Explain it using the route choices, the single-lane passage and the arrival rate#cite(label("anderson1972more")).
+A complicated gearbox can be studied part by part. To explain this *emergent* queue, measure how arrivals interact at the single-lane passage#cite(label("anderson1972more")).
 
 == Self-Organisation
 
@@ -66,17 +66,22 @@ The queue is an *emergent* pattern. Explain it using the route choices, the sing
 #v(0.5em)
 On symmetric branches, early fluctuations can be amplified. Compare independent runs before drawing a conclusion.
 
-== Complicated and Complex
+== What Can One Photograph Explain?
 
-#lead[The question determines what the model must preserve]
+#lead[Can the outline of a flock tell us which birds influence each other?]
 
-#pair(
-  card([Component detail], [Diagnose a broken robot wheel by examining the affected parts.]),
-  card([Interaction detail], [Explain a traffic jam by examining how robot movements constrain one another.]),
+#grid(columns: (1.1fr, 1fr), gutter: 15pt, align: horizon,
+  [
+    #align(center)[#image("images/T-13/starling-flock.jpg", height: 7.3cm, alt: "Starlings gathered above the horizon at sunset in Tøndermarsken")]
+    #caption[Starlings in Denmark. #link("https://commons.wikimedia.org/wiki/File:Sort_sol_pdfnet.jpg")[Tommy Hansen / PDFnet], public domain.]
+  ],
+  [
+    The photo shows a collective pattern. Several local rules could produce it.
+
+    #v(0.45em)
+    Track individual positions as the flock spreads. Compare a fixed interaction radius with a fixed number of neighbours#cite(label("ballerini2008flock")).
+  ],
 )
-
-#v(0.5em)
-Fix the system boundary, choose an observable and identify the interactions that might change it.
 
 = Dynamics and Feedback
 

@@ -1,6 +1,7 @@
-#import "@preview/touying:0.6.3": *
+#import "@preview/touying:0.7.4": *
 #import themes.metropolis: *
 #import "utils.typ": *
+#import "slide-components.typ": lead, caption
 #import "@preview/fontawesome:0.6.0": *
 
 // Course introduction, approximately 30 minutes within the first 90-minute lecture.
@@ -27,7 +28,7 @@
       logo: "images/logo_unilu_fr.svg",
       width: 20%,
     ),
-    date: datetime(year: 2027, month: 2, day: 1).display("[day] [month repr:long] [year]"),
+    date: [Summer Semester 2026/2027],
     institution: [University of Luxembourg],
     logo: context {
       if utils.slide-counter.get().first() > 1 {
@@ -41,11 +42,6 @@
 #set par(leading: 0.65em)
 #show footnote.entry: set text(size: 0.7em)
 
-#let lead(body) = block(
-  above: 0pt,
-  below: 0.5em,
-  text(fill: rgb("eb811b"), weight: "bold", body),
-)
 
 #title-slide()
 
@@ -107,17 +103,101 @@
   ],
 )
 
+== A New Edition of IS2
+
+#lead[This course has been reorganized…]
+
+#align(center)[#image("images/overview/reorganisation.svg", width: 74%, alt: "Palpatine proclaims the reorganisation from the Senate rostrum")]
+#align(center)[…and by imperial decree, every simulation shall record its seed.]
+
 == Time schedule
 
-*Theory and practice throughout the semester*
+#lead[A lecture and a practical session most weeks]
 
-- *Theory lectures:* 14 sessions of 90 minutes with Matteo Magnini.
-- *Practical lectures:* 14 sessions of 90 minutes with Souvick Das.
-- *Weekly organisation:* normally one lecture and one practical session. The opening sessions may place greater emphasis on foundations.
-- *Timetable and rooms:* to be announced on Moodle.
+- *Theory* with Matteo Magnini and *practice* with Souvick Das. Each component has 14 sessions of 90 minutes.
+- *Workload:* 21 contact hours per teacher, 42 overall, for 4 ECTS.
+- *Moodle* will carry the timetable, rooms and any changes to the weekly pattern.
+
+== Where to find the material
+
+#lead[Use Moodle for deadlines and GitHub for the material]
+
+- *Moodle: official channel* \
+  Timetable, rooms, announcements, exercise instructions and assessment submissions. The course link will be announced.
+
+- *GitHub page* \
+  Course overview and presentation: \
+  #link("https://icr-unilu.github.io/course-2027-spring-is2")[icr-unilu.github.io/course-2027-spring-is2]
+
+- *GitHub releases: PDF slides* \
+  Published slide decks are available in the latest release: \
+  #link("https://github.com/icr-unilu/course-2027-spring-is2/releases/latest")[github.com/icr-unilu/course-2027-spring-is2/releases/latest]
+
+== Assessment
+
+#grid(columns: (1fr, 1fr), gutter: 1.4cm,
+  [
+    #lead[50% · Written examination]
+
+    Individual, *closed book*. \
+    Bring only a _pen and calculator_.
+
+    Questions cover both theory and practice.
+    The exam is designed to be completed in _90 minutes_.
+
+    We assess correctness, completeness and clear reasoning.
+  ],
+  [
+    #lead[50% · Project and written report]
+
+    Individual or groups of *at most three*.
+
+    Submit source code, reproduction instructions, results and a report identifying _each member's contribution_.
+
+    We assess design, implementation, methodology, reproducibility and critical analysis.
+  ],
+)
+
+== Repeating students
+
+#grid(columns: (1fr, 1fr), gutter: 1.4cm,
+  [
+    #lead[2026/2027 · The reformed course]
+
+    Students from the previous version of the course must *re-enrol and repeat the full course*:
+
+    - New project and report: *50%*.
+
+    - New written examination: *50%*.
+
+    - Previous marks do not carry over.
+  ],
+  [
+    #lead[From 2027/2028]
+
+    If Matteo Magnini continues as coordinator, the previous year's project can carry forward:
+    - Sufficient project: at least 10/20, repeat only the written examination.
+    - Insufficient project: repeat both assessments.
+
+    *50% retained project + 50% new exam.*
+  ],
+)
+
+== Use of generative artificial intelligence
+
+#lead[Transparent assistance with human intellectual responsibility]
+
+- Include a *mandatory disclosure*: tools, purposes, and affected material.
+- Retain control over specifications, design choices, verification and conclusions.
+  - _No autopilot nor cognitive surrender!_
+- Generate code-derived artefacts from _reproducible sources_.
+- _Verify references_ against the original publications.
 
 #v(0.5em)
-21 contact hours per teacher, 42 overall. The course carries 4 credits under the European Credit Transfer and Accumulation System (ECTS).
+The separate *GenAI use policy* deck provides detailed rules, examples and a disclosure template.
+Here you can find more about it:\
+- #fa-icon("file-pdf") #link("https://icr-unilu.github.io/course-2027-spring-is2/releases/latest/download/genai-use-policy.pdf")[genai-use-policy.pdf].
+
 
 == Course overview
 
@@ -191,99 +271,13 @@
   )
 }
 
-== Where to find the material
-
-- *Moodle: official channel* \
-  Timetable, rooms, announcements, exercise instructions and assessment submissions. The course link will be announced.
-
-- *GitHub page* \
-  Course overview and presentation: \
-  #link("https://icr-unilu.github.io/course-2027-spring-is2")[icr-unilu.github.io/course-2027-spring-is2]
-
-- *GitHub releases: PDF slides* \
-  Published slide decks are available in the latest release: \
-  #link("https://github.com/icr-unilu/course-2027-spring-is2/releases/latest")[github.com/icr-unilu/course-2027-spring-is2/releases/latest]
-
-== Assessment
-
-#grid(columns: (1fr, 1fr), gutter: 1.4cm,
-  [
-    *50%: written examination*
-
-    Individual, *closed book*. \
-    Only a _calculator_ is permitted.
-
-    Questions cover both theory and practice aspects.
-    The exam is designed to be completed in _90 minutes_.
-
-    We assess correctness, completeness and clear reasoning.
-  ],
-  [
-    *50%: project and written report*
-
-    Individual or groups of *at most three*.
-
-    Submit source code, reproduction instructions, results and a report identifying _each member's contribution_.
-
-    We assess design, implementation, methodology, reproducibility and critical analysis.
-  ],
-)
-
-== Repeating students
-
-#grid(columns: (1fr, 1fr), gutter: 1.4cm,
-  [
-    *2026/2027: the reformed course*
-
-    Students from the previous version of the course must *re-enrol and repeat the full course*:
-
-    - New project and report: *50%*.
-
-    - New written examination: *50%*.
-
-    - Previous marks do not carry over.
-  ],
-  [
-    *For 20027/2028 and future years*
-
-    A project from the previous academic year can carry forward:
-    - Sufficient project: at least 10/20, repeat only the written examination.
-    - Insufficient project: repeat both assessments.
-
-    *50% retained project + 50% new exam.*
-  ],
-)
-
-== Use of generative artificial intelligence
-
-*Transparent assistance with human intellectual responsibility*
-
-- Include a *mandatory disclosure*: tools, purposes, and affected material.
-- Retain control over specifications, design choices, verification and conclusions.
-  - _No autopilot nor cognitive surrender!_
-- Generate code-derived artefacts from _reproducible sources_.
-- _Verify references_ against the original publications.
-
-#v(0.5em)
-The separate *GenAI use policy* deck provides detailed rules, examples and a disclosure template.
-Here you can find more about it:\
-- #fa-icon("file-pdf") #link("https://icr-unilu.github.io/course-2027-spring-is2/releases/latest/download/genai-use-policy.pdf")[genai-use-policy.pdf].
-
-
 == Table of contents
 
-#grid(columns: (1fr, 1fr), gutter: 1.4cm,
-  [
-    *Lecture material*
+#lead[Where each block starts]
 
-    -TBA
-  ],
-  [
-    *Other material*
-
-    - TBA
-  ],
-)
+- *Foundations · T-01 to T-06.* Systems, intelligence and autonomy lead into reasoning agents. Logic and automated reasoning share one session (35 + 55 min).
+- *Embodied systems · T-07 to T-12.* Follow the Belval robot from sensing and planning to learning and swarm coordination.
+- *Advanced topics · T-13 to T-16.* Complex systems and networks share one session (55 + 35 min), followed by generative AI and LLM services.
 
 #v(0.5em)
-Slide PDFs will appear in the repository releases as the course progresses.
+#link("https://github.com/icr-unilu/course-2027-spring-is2/releases/latest")[Download the lecture PDFs]

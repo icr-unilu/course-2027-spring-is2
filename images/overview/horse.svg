@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 810 260" role="img" aria-labelledby="title">
+  <title id="title">One horse in three drawing styles, from a stick sketch at the tail to a finished equine portrait at the head</title>
+  <rect width="810" height="260" rx="12" fill="#fcf8ef"/>
+  <path d="M270 12v236m270-236v236" stroke="#d4cbb8" stroke-dasharray="4 7" fill="none"/>
+  <!-- Back third: the very economical stick-figure solution. -->
+  <g stroke="#343b3c" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path d="m269 85-97-9-67 13-17 42 29 22 62-4 90 8"/>
+    <path d="m111 150-10 41 13 37-21-1m60-77-7 32 26 42 19 1"/>
+    <path d="m104 91-23 0-12 40-28 10 19-18 6-37 34-3"/>
+  </g>
+  <!-- Middle third: construction lines, legs and the barrel. -->
+  <g fill="#e2c9a7" stroke="#7e624e" stroke-width="3">
+    <path d="m271 84q70 12 119 1 85-12 150-35v93q-36 15-61 24-44 15-117 4-59-5-91-14z"/>
+    <path d="m462 165 17 20 1 36-8 14 19 0 4-16-2-35-7-26m26-3-7 32 18 30-7 14 18 0 3-15-15-31 16-36"/>
+  </g>
+  <g fill="none" stroke="#a4856b" stroke-width="1.8" opacity=".8">
+    <path d="M294 91q-17 33 0 59m25-56q-17 31 0 58m23-58q-12 31 1 59m29-59q-5 34 3 62m29-65q1 30-4 60m91-66q-39 18-44 50m9-14q-1 18 14 27m-139 11q60 13 113 4"/>
+    <path d="m303 144 32 13m-10-14 40 14m35-6 26-9m61-52 26-14"/>
+  </g>
+  <!-- Front third: mane, poll, cheek, muzzle and specular highlights. -->
+  <path d="M540 53q31-13 51-31l26-8 18 5 4 9-17 26-60 61-22 29z" fill="#473e40"/>
+  <path d="M540 58q28-12 49-29 16-13 38-9l13-16 3 22 14-19 2 23q18 5 26 22l20 27 33 22q10 6 4 18l-9 12q-5 6-13 1l-30-14-31-8-22-12q-7 28-23 44-21 24-74 41z" fill="#aa6543" stroke="#493937" stroke-width="3"/>
+  <path d="M545 91q36-29 64-58-17 35-33 48-18 20-31 33zm5 53q49-19 77-63-7 42-31 59-22 17-48 24z" fill="#c18a61"/>
+  <path d="M638 46q18 3 29 13l29 31 24 14-5 9-31-12q-23-11-46-39z" fill="#e3b48a"/>
+  <path d="m705 102 20 2q18-1 18 11l-11 16q-5 5-14-1l-12-5q-5-9-1-23z" fill="#75554d"/>
+  <path d="M653 62q6-7 14 0-7 8-14 0" fill="#2b2627"/><circle cx="662" cy="61" r="1.5" fill="#fff"/>
+  <path d="M725 110q5-7 10-2l-4 5z" fill="#332d30"/>
+  <g fill="none" stroke="#674638" stroke-width="2.3" stroke-linecap="round">
+    <path d="m644 39 5-9m9 21q7-2 13 3m-44 27q1 17 14 26m-3-4q14 6 22 3m54 17 17 4m-91-96 1-13m14 14 2-9"/>
+  </g>
+  <path d="M541 57q37-28 61-38l20-3-17 9-23 25 6-17-25 23 5-13-27 24z" fill="#493b39"/>
+</svg>

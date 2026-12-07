@@ -1,37 +1,10 @@
-#import "@preview/touying:0.7.4": *
-#import themes.metropolis: *
-#import "utils.typ": *
+#import "@preview/touying:0.7.4": themes
+#import themes.metropolis: title-slide
+#import "themes/embodied.typ": embodied-theme
+#import "slide-components.typ": lead, caption
 #import "diagrams.typ": *
 
-// This deck introduces systems. Intelligence belongs in the separate T-02 deck.
-#let pdfpc-config = pdfpc.config(duration-minutes: 60, last-minutes: 5)
-#show: metropolis-theme.with(
-  aspect-ratio: "16-9",
-  footer: self => self.info.institution,
-  config-common(
-    preamble: pdfpc-config,
-    show-bibliography-as-footnote: bibliography(title: none, "bibliography.bib"),
-  ),
-  config-info(
-    title: [Intelligent Systems 2],
-    subtitle: [Systems],
-    author: author_list(((
-      first_author("Matteo Magnini"), "matteo.magnini@uni.lu"),
-      ("Souvick Das", "souvick.das@uni.lu"),
-    ),
-      logo: "images/logo_unilu_fr.svg", width: 20%),
-    date: datetime(year: 2027, month: 2, day: 1).display("[day] [month repr:long] [year]"),
-    institution: [University of Luxembourg],
-    logo: context {
-      if utils.slide-counter.get().first() > 1 {
-        align(right, image("images/logo_unilu_short.svg", height: 1cm))
-      }
-    },
-  ),
-)
-#set text(font: "Fira Sans", weight: "light", size: 20pt)
-#set par(leading: 0.65em)
-#show footnote.entry: set text(size: 0.65em)
+#show: embodied-theme.with([Systems], duration: 60)
 
 #title-slide()
 
@@ -39,7 +12,7 @@
 
 == Intelligent Systems
 
-#align(center)[*Two words to unpack*]
+#align(center)[#lead[Two words to unpack]]
 #v(2em)
 
 #grid(
@@ -68,12 +41,11 @@
 
 == Foundational Questions
 
-*What are we studying when we study intelligent systems?*
+#lead[What are we studying when we study intelligent systems?]
 
-- Science and engineering.
-- Machines and computers.
-- Computation and computational models.
-- Systems and their context.
+- What can science explain and engineering build?
+- Which aspects of a computer does a computational model capture?
+- Where do we draw the boundary of a system?
 
 #v(1em)
 We start from computer science, then broaden the perspective to systems in general.
@@ -82,25 +54,24 @@ We start from computer science, then broaden the perspective to systems in gener
 
 == What is Science? (Part I)
 
-*Knowledge and understanding grounded in evidence*
+#lead[Knowledge and understanding grounded in evidence]
 
 Science investigates the natural and social world through systematic observation, modelling and comparison with evidence#cite(label("chalmers2013science")).
 
-- Observe and measure phenomena.
-- Formulate questions and hypotheses.
-- Develop models.
-- Test explanations and predictions.
+- Observe a phenomenon and formulate a question.
+- Build a model that could explain the observation.
+- Test a prediction against new observations.
 
 == What is Science? (Part II)
 
 #grid(columns: (1fr, 1fr), gutter: 1.4cm,
-  [*Phenomena*
+  [#lead[Phenomena]
 
     Events and properties as they appear to an observer.
 
     A measured trajectory, a sensor reading, an observed collision.
   ],
-  [*Noumena*
+  [#lead[Noumena]
 
     In Kant's terminology, things considered independently of how they appear.
 
@@ -122,7 +93,7 @@ A model is not the thing itself.
 
 == What Does Science Do? — Explanation
 
-*From observations to models*
+#lead[From observations to models]
 
 - Observe phenomena and record measurements.
 - Look for relationships and mechanisms that account for them.
@@ -136,7 +107,7 @@ Possible explanations include sensor limitations, control delays and the geometr
 
 == What Does Science Do? — Prediction
 
-*A useful model also tells us what to expect*
+#lead[A useful model also tells us what to expect]
 
 A model should generate consequences that can be checked against observations not used to construct it.
 
@@ -149,21 +120,32 @@ Agreement with one recorded trajectory is not enough to establish predictive per
 
 == What is Engineering?
 
-*Designing artefacts to meet requirements under constraints*
+#lead[Designing artefacts to meet requirements under constraints]
 
 Engineering is concerned with designing how things should work to achieve objectives#cite(label("simon1996sciences")).
 
-- Specify the behaviour we need.
-- Identify constraints on resources, time and operation.
+- Specify the required behaviour and the constraints it must satisfy.
 - Design and implement a solution.
 - Evaluate it against the requirements.
 
 #v(0.7em)
 Science can explain why the robot gets stuck. Engineering uses that understanding to design a robot that completes its task.
 
+== A Vocabulary for Design Reviews
+
+#lead[Three judgements you will hear in this course]
+
+#align(center)[#image("images/overview/horse.svg", width: 82%, alt: "A single horse, sketched on the left and carefully rendered on the right")]
+#align(center)[#block(width: 82%)[
+  #grid(columns: (1fr, 1fr, 1fr), align: center,
+    [*Suboptimal*], [*Perfectible*], [*Technical excellence*])
+]]
+#v(0.35em)
+#align(center)[“Suboptimal” for which objective? Show me a better feasible solution.]
+
 == What is Computer Science?
 
-*The phenomena surrounding computers*
+#lead[The phenomena surrounding computers]
 
 Newell, Perlis and Simon connect a science with its object of study: plants for botany, animals for zoology, computers for computer science#cite(label("newell1967computer")).
 
@@ -174,7 +156,7 @@ What does a calculator, a laptop, a robot controller or a network of machines ha
 
 == What is the Object of Study of Computer Science?
 
-*A computer computes*
+#lead[A computer computes]
 
 A computer is a machine that carries out computation.
 
@@ -187,7 +169,7 @@ What counts as computation determines how broadly we draw its boundaries.
 
 == An Evolving Object of Study
 
-*Definitions of computer science and computation evolve together*
+#lead[Definitions of computer science and computation evolve together]
 
 #text(size: 18pt)[
 #table(columns: (1fr, 4fr), inset: 6pt, stroke: 0.4pt + rgb("d8dfe1"),
@@ -207,7 +189,7 @@ A progression discussed by Denning#cite(label("denning2009field")).
 
 == What is Computation?
 
-*One foundational question, several perspectives*
+#lead[One foundational question, several perspectives]
 
 A shared vocabulary helps us reason about systems.
 
@@ -220,7 +202,7 @@ We consider two perspectives:
 
 == Computation as Symbol Manipulation
 
-*Represent a problem, then transform its representation*
+#lead[Represent a problem, then transform its representation]
 
 - Encode inputs and outputs using symbols.
 - Specify well-defined transformation rules.
@@ -232,7 +214,7 @@ Sorting a list is one example: the representation and the permitted operations m
 
 == Computation as Process
 
-*Computation unfolds through changes over time*
+#lead[Computation unfolds through changes over time]
 
 A process is a succession of actions or changes. Frailey develops a process-oriented view of computation#cite(label("frailey2010process")).
 
@@ -245,7 +227,7 @@ This perspective brings *behaviour over time* into the foreground.
 
 == Broadening the View of Computation
 
-*The computational model matters*
+#lead[The computational model matters]
 
 Denning highlights several issues when defining computation#cite(label("denning2011computation")):
 - natural and artificial processes;
@@ -257,7 +239,7 @@ Computing a sorted list ends with a result. Operating a robot requires continuin
 
 == Computational Models
 
-*Different abstractions make different aspects explicit*
+#lead[Different abstractions make different aspects explicit]
 
 - A *Turing machine* formalises computation through states, symbols and transition rules.
 - A *stored-program architecture* describes the organisation of a programmable computer.
@@ -268,7 +250,7 @@ For a robot team, we also need to describe *interaction, location, resources and
 
 == What is a Machine?
 
-*Inputs, outputs and transformations*
+#lead[Inputs, outputs and transformations]
 
 A machine receives influences from outside and produces effects through its operation.
 
@@ -281,7 +263,7 @@ For a robot: sensor readings, motor commands and the current operating mode.
 
 == What is a Computing Machine?
 
-*Information processing implemented by a machine*
+#lead[Information processing implemented by a machine]
 
 A computing machine transforms information represented in some physical form.
 
@@ -296,7 +278,7 @@ To describe different implementations, we can abstract from the machinery and fo
 
 == Computational Process
 
-*A computation takes place somewhere and evolves over time*
+#lead[A computation takes place somewhere and evolves over time]
 
 We model an elementary computational process as a *sequence of computational steps*.
 
@@ -308,7 +290,7 @@ We distinguish the *process*, the *machine* on which it runs, and its *context*.
 
 == Context for Computation
 
-*Which surrounding conditions matter to the process?*
+#lead[Which surrounding conditions matter to the process?]
 
 #grid(columns: (1fr, 1fr), gutter: 1.4cm,
   [*Machine and resources*
@@ -326,7 +308,7 @@ A context feature belongs in the model when it affects the behaviour we want to 
 
 == Timed, Spatial and Situated Computation
 
-*The context can be essential to the computation*
+#lead[The context can be essential to the computation]
 
 - *Timed computation:* when an event occurs, or how long it takes, matters.
 - *Spatial computation:* location, distance or spatial relationships matter.
@@ -337,7 +319,7 @@ A correct motor command can still be useless if it arrives too late or is applie
 
 == What is a System?
 
-*Interrelated components considered as a whole*
+#lead[Interrelated components considered as a whole]
 
 A system comprises components connected through relationships and interactions#cite(label("bertalanffy1950outline")).
 
@@ -348,7 +330,7 @@ A system comprises components connected through relationships and interactions#c
 
 == Systems Beyond Computers
 
-*The same perspective applies to different kinds of components*
+#lead[The same perspective applies to different kinds of components]
 
 #table(columns: (1fr, 1.3fr, 1.6fr), inset: 8pt, stroke: 0.4pt + rgb("d8dfe1"),
   [*System*], [*Components*], [*Interactions*],
@@ -363,7 +345,7 @@ A system need not be artificial or designed for a purpose.
 
 == Interacting Computational Systems
 
-*Processes both compute and interact*
+#lead[Processes both compute and interact]
 
 In the interacting-system perspective, two or more computational processes carry out local computations and influence one another#cite(label("goldin2006interactive")).
 
@@ -373,7 +355,7 @@ The interaction rules are part of the description of the system.
 
 == Context for a Computational System
 
-*Separate contexts, a shared context, or both?*
+#lead[Separate contexts, a shared context, or both?]
 
 - Each process can have its own machine, resources and local state.
 - Several processes can share resources and environmental conditions.
@@ -384,7 +366,7 @@ Two robots have different positions and batteries, but may share a doorway, a co
 
 == Local and Shared Contexts
 
-*What is local, and what couples the components?*
+#lead[What is local, and what couples the components?]
 
 #diagram("<rect x='20' y='20' width='960' height='300' rx='16' class='boundary'/><text x='45' y='60' class='accent'>Shared context</text><rect x='75' y='90' width='350' height='185' rx='12' class='node'/><text x='250' y='135' text-anchor='middle'>Local context A</text><rect x='575' y='90' width='350' height='185' rx='12' class='node'/><text x='750' y='135' text-anchor='middle'>Local context B</text><circle cx='250' cy='210' r='45' fill='#c4dde7' stroke='#23373b' stroke-width='2'/><text x='250' y='220' text-anchor='middle'>A</text><circle cx='750' cy='210' r='45' fill='#c4dde7' stroke='#23373b' stroke-width='2'/><text x='750' y='220' text-anchor='middle'>B</text><path d='M300 210 H700' class='edge'/>", height: 4.5cm)
 
@@ -392,7 +374,7 @@ Shared context does not imply identical observations or perfectly synchronised c
 
 == The System Boundary
 
-*The same component can be a system at another level*
+#lead[The same component can be a system at another level]
 
 #diagram("<rect x='40' y='35' width='920' height='275' rx='15' class='boundary'/><text x='65' y='70' class='accent'>Building system</text><rect x='220' y='90' width='540' height='185' rx='15' class='boundary'/><text x='245' y='125' class='accent'>Room and robot</text><rect x='350' y='160' width='280' height='80' rx='12' class='node'/><text x='490' y='209' text-anchor='middle'>Robot subsystem</text>", height: 4.2cm)
 
@@ -404,7 +386,7 @@ Choose the boundary according to the question you want to answer.
 
 == Parallel and Concurrent Computation
 
-*Simultaneous execution and overlapping progress*
+#lead[Simultaneous execution and overlapping progress]
 
 - *Parallel:* computations execute at the same time, for example on different processor cores.
 - *Concurrent:* several activities can be in progress, including through interleaving on one processor.
@@ -416,7 +398,7 @@ Timing assumptions and the ordering of events determine which interactions are p
 
 == Distributed Computation
 
-*Computation across networked devices*
+#lead[Computation across networked devices]
 
 Components execute on different devices and interact through communication.
 
@@ -429,7 +411,7 @@ Two robots exchanging messages form a distributed system. They can also operate 
 
 == Spatial and Temporal Contexts
 
-*Where things happen and how events are related in time*
+#lead[Where things happen and how events are related in time]
 
 #table(columns: (1fr, 2fr), inset: 8pt, stroke: 0.4pt + rgb("d8dfe1"),
   [*Context*], [*Questions for a robot team*],
@@ -444,7 +426,7 @@ A system model must make its spatial and temporal assumptions explicit#cite(labe
 
 == What is an Agent?
 
-*An autonomous system that perceives and acts in an environment*
+#lead[An autonomous system that perceives and acts in an environment]
 
 An agent selects actions to pursue objectives using the information available to it#cite(label("wooldridge1995agents")).
 
@@ -455,7 +437,7 @@ For a cleaning robot:
 
 == Computational Autonomy
 
-*The agent encapsulates control over its action selection*
+#lead[The agent encapsulates control over its action selection]
 
 An external request can influence the agent without prescribing every internal step#cite(label("wooldridge1995agents")).
 
@@ -468,7 +450,7 @@ Autonomy concerns control; it does not imply independence from the environment.
 
 == Actions and Perception
 
-*The agent and the environment form an interaction loop*
+#lead[The agent and the environment form an interaction loop]
 
 #agent-environment(height: 4.3cm)
 
@@ -478,7 +460,7 @@ The environment can also change through other agents and physical processes.
 
 == Environment and Observation
 
-*The world can contain more than the agent currently senses*
+#lead[The world can contain more than the agent currently senses]
 
 #grid(columns: (1fr, 1fr), gutter: 1.4cm,
   [*Environment state*
@@ -498,7 +480,7 @@ An agent may need memory, further sensing or interaction to distinguish them.
 
 == Agents, Environment and System
 
-*The environment is part of the larger system under study*
+#lead[The environment is part of the larger system under study]
 
 #agent-environment(height: 4.1cm, system-boundary: true, agent-label: "Agent or agents")
 
@@ -508,7 +490,7 @@ What is outside the agent can be inside the system we analyse.
 
 == Multiple Agents in a Shared Environment
 
-*Interaction can be direct or mediated by the environment*
+#lead[Interaction can be direct or mediated by the environment]
 
 #diagram("<rect x='40' y='30' width='920' height='270' rx='16' class='boundary'/><text x='65' y='65' class='accent'>Shared room</text>" + robot(140,125,"Robot A") + robot(700,125,"Robot B") + "<rect x='380' y='125' width='235' height='100' rx='12' class='node'/><text x='497' y='166' text-anchor='middle' class='label'>Doorway, charger,</text><text x='497' y='195' text-anchor='middle' class='label'>floor or task</text><path d='M250 165 H375' class='edge'/><path d='M695 190 H620' class='edge'/><path d='M250 95 Q490 -10 700 95' class='edge'/><text x='485' y='92' text-anchor='middle' class='small'>messages</text>", height: 4.2cm)
 
@@ -520,18 +502,16 @@ We need to understand their joint behaviour, as well as each individual controll
 
 == Summing Up
 
-*From computer science to systems of interacting agents*
+#lead[From computer science to systems of interacting agents]
 
-- Science seeks explanations and testable predictions.
-- Computation can be studied through different models.
-- Processes operate in a context of machines, resources, time and space.
-- Systems comprise components and their relationships.
-- Agents act within an environment and interact with other agents.
+- A model selects what matters for a question and yields predictions we can test.
+- Computation takes place in a context of resources, time and space.
+- A system boundary can enclose several agents and the environment through which they interact.
 
 
 == The Whole and Its Parts
 
-*The whole is greater than the sum of its parts.*
+#lead[The whole is greater than the sum of its parts.]
 
 #diagram("<text x='500' y='33' text-anchor='middle' class='accent'>Every robot: &quot;My controller passed its tests.&quot;</text><rect x='320' y='65' width='360' height='215' rx='8' fill='#edf3f4' stroke='#23373b' stroke-width='2'/><path d='M425 70 V275 M575 70 V275' stroke='#b4c3c6' stroke-width='7'/>" + robot(447,75,"") + robot(447,185,"") + "<text x='70' y='160' class='small'>No collisions.</text><text x='705' y='205' class='small'>No progress either.</text><text x='500' y='325' text-anchor='middle' class='accent'>The system: &quot;We are still in the corridor.&quot;</text>", height: 4.4cm)
 

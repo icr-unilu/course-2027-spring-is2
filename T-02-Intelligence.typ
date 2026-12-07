@@ -1,35 +1,9 @@
-#import "@preview/touying:0.7.4": *
-#import themes.metropolis: *
-#import "utils.typ": *
+#import "@preview/touying:0.7.4": themes
+#import themes.metropolis: title-slide
+#import "themes/embodied.typ": embodied-theme
+#import "slide-components.typ": lead, caption
 
-#let pdfpc-config = pdfpc.config(duration-minutes: 60, last-minutes: 5)
-#show: metropolis-theme.with(
-  aspect-ratio: "16-9",
-  footer: self => self.info.institution,
-  config-common(
-    preamble: pdfpc-config,
-    show-bibliography-as-footnote: bibliography(title: none, "bibliography.bib"),
-  ),
-  config-info(
-    title: [Intelligent Systems 2],
-    subtitle: [Intelligence],
-    author: author_list(((
-      first_author("Matteo Magnini"), "matteo.magnini@uni.lu"),
-      ("Souvick Das", "souvick.das@uni.lu"),
-    ),
-      logo: "images/logo_unilu_fr.svg", width: 20%),
-    date: datetime(year: 2027, month: 2, day: 1).display("[day] [month repr:long] [year]"),
-    institution: [University of Luxembourg],
-    logo: context {
-      if utils.slide-counter.get().first() > 1 {
-        align(right, image("images/logo_unilu_short.svg", height: 1cm))
-      }
-    },
-  ),
-)
-#set text(font: "Fira Sans", weight: "light", size: 20pt)
-#set par(leading: 0.65em)
-#show footnote.entry: set text(size: 0.65em)
+#show: embodied-theme.with([Intelligence], duration: 60)
 
 
 // Vector illustrations are defined here; no additional image assets are required.
@@ -46,7 +20,7 @@
 
 == What is Intelligence? (Part I)
 
-*One word, very different behaviours*
+#lead[One word, very different behaviours]
 
 #grid(columns: (1fr, 1fr), gutter: 1.3cm,
  [*A bacterium*
@@ -71,7 +45,7 @@ Which cases would you call intelligent? What evidence would change your answer?
 
 == What is Intelligence? (Part II)
 
-*“Intelligence is in the eye of the observer”*
+#lead[“Intelligence is in the eye of the observer”]
 
 The label reflects what an observer recognises as a meaningful achievement.
 
@@ -85,7 +59,7 @@ We can make those choices explicit, then test the resulting claims.
 
 == What is Intelligence? (Part III)
 
-*Achieving goals across different environments*
+#lead[Achieving goals across different environments]
 
 Legg and Hutter connect intelligence with an agent's ability to succeed across a range of environments#cite(label("legg2007universal")).
 
@@ -102,7 +76,7 @@ Human similarity is one possible reference; it is not the only one.
 
 == Life and Intelligence (Part I)
 
-*Start from living systems, not only from human reasoning*
+#lead[Start from living systems, not only from human reasoning]
 
 Living organisms face changing conditions and must sustain the processes that keep them alive.
 
@@ -115,7 +89,7 @@ Damasio's biological account connects these competences with the later emergence
 
 == Life and Intelligence (Part II)
 
-*Homeostasis: maintaining viable conditions*
+#lead[Homeostasis: maintaining viable conditions]
 
 - Keep essential variables within ranges compatible with life.
 - Respond when nutrients, temperature or other conditions change.
@@ -127,7 +101,7 @@ Competence in maintaining life need not involve an explicit account of what the 
 
 == Life and Intelligence (Part III)
 
-*An organism has both internal and external challenges*
+#lead[An organism has both internal and external challenges]
 
 #grid(columns: (1fr, 1fr), gutter: 1.4cm,
  [*Maintain life*
@@ -149,7 +123,7 @@ Here, “goal” describes the organisation of behaviour; it need not imply a co
 
 == Life and Intelligence (Part IV)
 
-*More differentiated bodies require coordination*
+#lead[More differentiated bodies require coordination]
 
 Multicellular organisms can contain specialised systems for movement, digestion, circulation and other functions.
 
@@ -162,7 +136,7 @@ Life and successful regulation existed before nervous systems.
 
 == Bacterial Competence (Part I)
 
-*Useful behaviour without an explicit route or plan*
+#lead[Useful behaviour without an explicit route or plan]
 
 _Escherichia coli_ alternates swimming runs and tumbles. Chemical sensing biases movement towards favourable conditions#cite(label("berg1972chemotaxis")).
 
@@ -172,7 +146,7 @@ The organism responds effectively without explaining its actions or representing
 
 == Bacterial Competence (Part II)
 
-*Chemical interaction can coordinate a population*
+#lead[Chemical interaction can coordinate a population]
 
 In quorum sensing, bacteria produce and detect chemical signals that can regulate collective activity#cite(label("diggle2007quorum")).
 
@@ -187,7 +161,7 @@ Sensing and coordinated responses do not require a nervous system or conscious d
 
 == Explicit and Non-explicit Intelligence (Part I)
 
-*Non-explicit competence maintains life without describing its own rules*
+#lead[Non-explicit competence maintains life without describing its own rules]
 
 In Damasio's terminology, this competence can be embodied in chemical and physiological organisation#cite(label("damasio2021feeling")).
 
@@ -200,7 +174,7 @@ This is the broad biological sense in which we discuss intelligence before minds
 
 == Explicit and Non-explicit Intelligence (Part II)
 
-*Explicit intelligence involves mental representations*
+#lead[Explicit intelligence involves mental representations]
 
 Objects, actions and relationships can be represented internally and brought into thought.
 
@@ -213,7 +187,7 @@ A person can imagine a situation, consider a response and explain the choice.
 
 == Explicit and Non-explicit Intelligence (Part III)
 
-*Human activity benefits from both forms of competence*
+#lead[Human activity benefits from both forms of competence]
 
 #table(columns: (1fr, 1fr), inset: 9pt, stroke: 0.4pt + rgb("d8dfe1"),
  [*Non-explicit*], [*Explicit*],
@@ -228,7 +202,7 @@ Conscious reasoning operates within a living body whose activity it does not con
 
 == Feelings and Emotions (Part I)
 
-*Feelings connect the state of the body with experience*
+#lead[Feelings connect the state of the body with experience]
 
 In Damasio's account, feelings are mental experiences related to the condition of the living organism#cite(label("damasio2021feeling")).
 
@@ -241,7 +215,7 @@ A feeling is experienced by the organism, rather than being only a variable reco
 
 == Feelings and Emotions (Part II)
 
-*An emotional response and the feeling of it are distinguishable*
+#lead[An emotional response and the feeling of it are distinguishable]
 
 #grid(columns: (1fr, 1fr), gutter: 1.3cm,
  [*Emotion*
@@ -263,7 +237,7 @@ Emotion includes mechanisms and responses, not only the conscious report of a fe
 
 == Feelings and Emotions (Part III)
 
-*Homeostatic feelings and emotional feelings*
+#lead[Homeostatic feelings and emotional feelings]
 
 #table(columns: (1fr, 1fr), inset: 9pt, stroke: 0.4pt + rgb("d8dfe1"),
  [*Homeostatic feelings*], [*Emotional feelings*],
@@ -278,7 +252,7 @@ Remembering or imagining an event can also evoke an emotional response.
 
 == Feelings and Emotions (Part IV)
 
-*Affect participates in cognition*
+#lead[Affect participates in cognition]
 
 What we perceive, remember, imagine and reason about can evoke affective responses.
 
@@ -291,7 +265,7 @@ In this account, feelings form part of the context of human cognition rather tha
 
 == Perception (Part I)
 
-*Information comes from outside and inside the organism*
+#lead[Information comes from outside and inside the organism]
 
 #text(size: 18pt)[
 #table(columns: (1.2fr, 1.7fr, 1.8fr), inset: 8pt, stroke: 0.4pt + rgb("d8dfe1"),
@@ -307,7 +281,7 @@ Perceptual representations are constructed from information; they are not the wo
 
 == Perception (Part II)
 
-*The body is both what is sensed and part of the sensing system*
+#lead[The body is both what is sensed and part of the sensing system]
 
 #grid(columns: (1fr, 1fr), gutter: 1.3cm,
  [*Perceiving the surroundings*
@@ -329,7 +303,7 @@ Example: a sudden noise, a change in posture and a racing heart involve differen
 
 == Mind and Consciousness (Part I)
 
-*Mind as an ongoing production of mental contents*
+#lead[Mind as an ongoing production of mental contents]
 
 Damasio describes mind through the production of images arising from perception, memory or their combination#cite(label("damasio2021feeling")).
 
@@ -342,7 +316,7 @@ Recognising a voice and imagining a familiar place involve different kinds of me
 
 == Mind and Consciousness (Part II)
 
-*Perspective gives experience a point of view*
+#lead[Perspective gives experience a point of view]
 
 A conscious experience occurs from the perspective of a particular organism.
 
@@ -355,7 +329,7 @@ This first-person perspective differs from the external observer's judgement tha
 
 == Mind and Consciousness (Part III)
 
-*Having mental processes and consciously experiencing them are different*
+#lead[Having mental processes and consciously experiencing them are different]
 
 In Damasio's account, consciousness involves experiencing mental contents as occurring within one's own living organism.
 
@@ -368,7 +342,7 @@ Much information processing and bodily regulation occurs without becoming part o
 
 == Mind and Consciousness (Part IV)
 
-*Body, world and memory contribute to experience*
+#lead[Body, world and memory contribute to experience]
 
 #illustration("<rect x='20' y='20' width='220' height='70' rx='10' class='box'/><text x='130' y='63' text-anchor='middle'>Body conditions</text><rect x='340' y='20' width='220' height='70' rx='10' class='box'/><text x='450' y='50' text-anchor='middle'>World</text><text x='450' y='80' text-anchor='middle'>perception</text><rect x='660' y='20' width='220' height='70' rx='10' class='box'/><text x='770' y='63' text-anchor='middle'>Memory</text><path d='M130 95 L360 175' class='edge'/><path d='M450 95 V170' class='edge'/><path d='M770 95 L540 175' class='edge'/><rect x='280' y='180' width='340' height='80' rx='12' class='box'/><text x='450' y='213' text-anchor='middle'>Experienced</text><text x='450' y='246' text-anchor='middle'>mental contents</text><text x='450' y='310' text-anchor='middle' class='small'>From the perspective of this living organism</text>", view-height: 325, width: 65%)
 
@@ -378,7 +352,7 @@ Consciousness involves more than assembling an inventory of information#cite(lab
 
 == Mind and Consciousness (Part V)
 
-*A research problem, not a settled checklist*
+#lead[A research problem, not a settled checklist]
 
 Accounts of consciousness differ in their proposed mechanisms and in the evidence they seek to explain#cite(label("seth2022theories")).
 
@@ -393,7 +367,7 @@ For artificial systems, producing a convincing report of experience and establis
 
 == Artificial Intelligence (Part I)
 
-*Human behaviour, human thought, or effective action?*
+#lead[Human behaviour, human thought, or effective action?]
 
 Russell and Norvig distinguish several approaches to artificial intelligence (AI)#cite(label("russell2021aima")).
 
@@ -408,7 +382,7 @@ These choices imply different models and different evaluation criteria.
 
 == Artificial Intelligence (Part II)
 
-*An operational question about observable behaviour*
+#lead[An operational question about observable behaviour]
 
 Turing's imitation game replaces an abstract question about thinking with a test based on conversational interaction#cite(label("turing1950computing")).
 
@@ -421,7 +395,7 @@ A successful test demonstrates performance under its conditions; it does not ide
 
 == Artificial Intelligence (Part III)
 
-*Three distinct dimensions of a system*
+#lead[Three distinct dimensions of a system]
 
 #table(columns: (1fr, 2.6fr), inset: 9pt, stroke: 0.4pt + rgb("d8dfe1"),
  [*Dimension*], [*Question*],
@@ -438,7 +412,7 @@ Fluent language, effective action and extensive autonomy do not by themselves se
 
 == The Kardashev Scale (Part I)
 
-#text(fill: rgb("#eb811b"), weight: "bold")[From individual minds to collective capabilities]
+#lead[From individual minds to collective capabilities]
 
 How could we compare entire civilisations, rather than individual agents?
 
@@ -458,7 +432,7 @@ Kardashev proposed a classification by the *power a civilisation can harness*#ci
 
 == The Kardashev Scale (Part II)
 
-#text(fill: rgb("#eb811b"), weight: "bold")[Type I — planetary capabilities]
+#lead[Type I — planetary capabilities]
 
 #grid(
   columns: (0.9fr, 1.2fr),
@@ -482,7 +456,7 @@ Horst von Harbou · Wikimedia Commons · Public domain.]]
 
 == The Kardashev Scale (Part III)
 
-#text(fill: rgb("#eb811b"), weight: "bold")[Type II — stellar capabilities]
+#lead[Type II — stellar capabilities]
 
 #grid(
   columns: (0.9fr, 1.2fr),
@@ -506,7 +480,7 @@ Archibald Tuttle · Wikimedia Commons · #link("https://creativecommons.org/lice
 
 == The Kardashev Scale (Part IV)
 
-#text(fill: rgb("#eb811b"), weight: "bold")[Type III — galactic capabilities]
+#lead[Type III — galactic capabilities]
 
 #grid(
   columns: (0.9fr, 1.2fr),
@@ -521,7 +495,7 @@ Archibald Tuttle · Wikimedia Commons · #link("https://creativecommons.org/lice
     #text(size: 0.85em)[Galactic reach is not enough: its depiction does not establish a Type III energy budget.]
   ],
   [
-    #image("images/T-02/imperial-star-destroyer.png", width: 100%, height: 8cm, fit: "contain")
+    #align(center)[#image("images/T-02/imperial-star-destroyer.png", width: 60%, alt: "An Imperial Star Destroyer seen from below")]
     #align(center)[#text(size: 0.6em)[#link("https://en.wikipedia.org/wiki/File:ImperialstarDestroyer480ppx.png")[Imperial Star Destroyers — The Empire Strikes Back]
 
 © Lucasfilm / 20th Century Fox · Wikipedia.]]
@@ -530,7 +504,7 @@ Archibald Tuttle · Wikimedia Commons · #link("https://creativecommons.org/lice
 
 == The Kardashev Scale (Part V)
 
-#text(fill: rgb("#eb811b"), weight: "bold")[More power: more intelligence?]
+#lead[More power: more intelligence?]
 
 The scale captures *one observable dimension* of a civilisation's capabilities.
 
@@ -545,7 +519,7 @@ A civilisation could improve by using energy *better*, without using *more*#cite
 
 == The Basic Laws of Human Stupidity (Part I)
 
-*Carlo M. Cipolla's satirical lens on human behaviour*
+#lead[Carlo M. Cipolla's satirical lens on human behaviour]
 
 Paraphrasing the first three laws#cite(label("cipolla2021stupidity")):
 
@@ -558,7 +532,7 @@ A deliberately provocative essay about consequences, not a psychometric theory o
 
 == The Basic Laws of Human Stupidity (Part II)
 
-*The danger lies in underestimating destructive behaviour*
+#lead[The danger lies in underestimating destructive behaviour]
 
 Paraphrasing the remaining laws#cite(label("cipolla2021stupidity")):
 
@@ -572,13 +546,13 @@ Being knowledgeable or technically skilled does not ensure that one's actions pr
 
 == The Basic Laws of Human Stupidity (Part III)
 
-*Evaluate consequences for the actor and for others*#cite(label("cipolla2021stupidity"))
+#lead[Evaluate consequences for the actor and for others]#cite(label("cipolla2021stupidity"))
 
 #illustration("<rect x='100' y='40' width='350' height='190' fill='#e6eff2'/><rect x='450' y='40' width='350' height='190' fill='#e1f1e8'/><rect x='100' y='230' width='350' height='190' fill='#f6e6e3'/><rect x='450' y='230' width='350' height='190' fill='#fff0d8'/><path d='M75 230 H835' class='edge'/><path d='M450 445 V15' class='edge'/><text x='275' y='120' text-anchor='middle' class='big'>Helpless</text><text x='275' y='160' text-anchor='middle'>Self − / Others +</text><text x='625' y='120' text-anchor='middle' class='big'>Intelligent</text><text x='625' y='160' text-anchor='middle'>Self + / Others +</text><text x='275' y='310' text-anchor='middle' class='big'>Stupid</text><text x='275' y='350' text-anchor='middle'>Self − / Others −</text><text x='625' y='310' text-anchor='middle' class='big'>Bandit</text><text x='625' y='350' text-anchor='middle'>Self + / Others −</text><text x='830' y='265' text-anchor='end' class='small'>Effect on the actor →</text><text x='460' y='30' class='small'>Effect on others ↑</text><text x='450' y='485' text-anchor='middle' class='small'>Gains and losses; zero-payoff boundary cases lie on the axes.</text>", view-height: 500, width: 55%)
 
 == The Basic Laws of Human Stupidity (Part IV)
 
-*Whose success are we measuring?*
+#lead[Whose success are we measuring?]
 
 Imagine a navigation system that saves its users time by diverting traffic through residential streets.
 
@@ -594,7 +568,7 @@ A system can optimise its local objective while producing undesirable collective
 
 == Thinking, Fast, Slow and Artificial (Part I)
 
-*Kahneman's two modes of thinking*
+#lead[Kahneman's two modes of thinking]
 
 #table(columns: (1fr, 1fr), inset: 10pt, stroke: 0.4pt + rgb("d8dfe1"),
  [*System 1*], [*System 2*],
@@ -607,7 +581,7 @@ Fast processing can be highly competent; deliberate reasoning can also be mistak
 
 == Thinking, Fast, Slow and Artificial (Part II)
 
-*AI assistance introduces an external contribution*
+#lead[AI assistance introduces an external contribution]
 
 Shaw and Nave propose a *System 3*: artificial cognition consulted outside the human brain#cite(label("shaw2026thinking")).
 
@@ -620,7 +594,7 @@ A proposed framework from a research paper: the question is how AI changes the o
 
 == Thinking, Fast, Slow and Artificial (Part III)
 
-*External help does not remove the need for judgement*
+#lead[External help does not remove the need for judgement]
 
 #grid(columns: (1fr, 1fr), gutter: 1.2cm,
  [*Cognitive offloading*
@@ -644,17 +618,15 @@ For this course: keep the cognitive locus on the person who uses the tool.
 
 == Intelligence Beyond Explicit Reasoning (Part I)
 
-*From maintaining life to experiencing and knowing*
+#lead[From maintaining life to experiencing and knowing]
 
-- Living systems exhibit competence before explicit reasoning.
-- Nervous systems support coordination and representations.
-- Perception concerns both the surroundings and the body.
-- Emotions and feelings participate in the regulation and experience of life.
-- Mind, perspective and consciousness introduce further questions about experience.
+- An organism can regulate its activity before it can reason explicitly.
+- Perception integrates signals about the world and the body.
+- Feelings put bodily changes into experience. Whose experience are we trying to explain?
 
 == Intelligence Beyond Explicit Reasoning (Part II)
 
-*Which capabilities do our artificial systems actually need?*
+#lead[Which capabilities do our artificial systems actually need?]
 
 We can take inspiration from regulation, perception, memory, coordination and reasoning.
 

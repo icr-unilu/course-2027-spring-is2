@@ -3,7 +3,7 @@
 #import "themes/embodied.typ": embodied-theme, lesson-table
 #import "slide-components.typ": lead, caption, pair, card
 
-#show: embodied-theme.with([Complex Networks])
+#show: embodied-theme.with([Complex Networks], duration: 35)
 
 // Core for a shared CSS meeting: modelling, the two topology slides, clustering,
 // the shortcut comparison and the exercise. Other sections extend the lesson.
@@ -124,6 +124,17 @@ Specify how you handle unreachable pairs when graphs can be disconnected.
 
 #v(0.5em)
 Compare random failures with removal of the highest-degree nodes. Specify what counts as connected and operational.
+
+== Who Is a Starling’s Neighbour?
+
+#lead[As a flock spreads out, two models predict different neighbours]
+
+#plot("flock-neighbours", "Two flocks with the same birds. Six birds fall within the circle on the left and two on the right. The six nearest stay the same.", width: 83%)
+
+#caption[Count neighbours inside the circle, then find the six nearest to the orange bird. The spacing doubles.]
+
+#v(0.4em)
+Field reconstructions of starling flocks supported about six to seven interacting neighbours on average#cite(label("ballerini2008flock")). Which rule matches a robot radio with a fixed range?
 
 == Multiple Relations
 

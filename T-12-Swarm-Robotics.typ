@@ -1,4 +1,4 @@
-#import "@preview/touying:0.7.4": themes, speaker-note
+#import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme, lesson-table
 #import "slide-components.typ": lead, caption, pair, card
@@ -9,12 +9,6 @@
 
 #title-slide()
 
-#speaker-note[
-  90 minutes. Allow 15 min for local and collective behaviour, 25 min for ant
-  trails and the double bridge, 30 min for task allocation and the retrieval
-  case, and 20 min for the experiment design exercise and debrief.
-]
-
 = From One Robot to a Group
 
 == Twelve Delivery Robots at Belval
@@ -23,12 +17,6 @@
 
 #caption[Each robot can choose a route. The group also needs to manage shared corridors and avoid bottlenecks.]
 
-#speaker-note[
-  Ask who would decide which robot moves next if both approaches to the
-  delivery point are occupied. Contrast a dispatcher that assigns each trip
-  with robots acting on local information, using the same task in both cases.
-]
-
 == Coordination Through Local Interactions
 
 #agent-environment(height: 6.65cm, agent-label: "One robot")
@@ -36,6 +24,8 @@
 #caption[Other robots are part of each robot's environment. Their actions can change what it senses and what it can do next.]
 
 == What Makes It Swarm Robotics?
+
+#lead[Can the fleet coordinate when each robot sees only its surroundings?]
 
 - Each robot makes decisions using locally available information.
 - Coordination emerges through repeated interactions with neighbours and the environment.
@@ -85,27 +75,16 @@ A shared mark can persist after the robot that wrote it has left.
   ],
 )
 
-#speaker-note[
-  Before discussing the mechanism, ask whether a single ant has to compare
-  path lengths. Sketch two ants leaving at the same time and ask where the
-  first return trip can contribute to marking the bridge.
-]
-
 == How One Trail Becomes Stronger
 
-1. Ants exploring the bridge can deposit pheromone as they move.
-2. A better-marked branch is more likely to be selected by subsequent ants.
-3. Faster round trips can reinforce the shorter branch sooner.
-4. Pheromone decay reduces the influence of marks that are no longer reinforced.
+#lead[The first ants to return can change the next ants’ choice]
+
+1. Exploring ants deposit pheromone. Returning sooner can reinforce a short branch earlier.
+2. Later ants are more likely to choose a better-marked branch.
+3. Evaporation weakens a trail once ants stop reinforcing it.
 
 #v(0.45em)
 Early variation gets amplified. With equal branches, an initial fluctuation can favour either side#cite(label("goss1989shortcuts")).
-
-#speaker-note[
-  Distinguish the general phenomenon of reinforcement from a guarantee of the
-  shortest route. Discuss what could happen if a strong trail already exists
-  before a shortcut opens. Mention decay as one mechanism for forgetting.
-]
 
 == Translate the Mechanism to Robots
 
@@ -119,22 +98,15 @@ Early variation gets amplified. With equal branches, an initial fluctuation can 
 #v(0.4em)
 #lead[What happens when a well-marked corridor becomes blocked?]
 
-#speaker-note[
-  Ask what physically stores and exposes each marker. A writable floor beacon
-  is a possible design assumption. Ask students to propose a role for exploration,
-  decay or immediate obstacle detection, and say which signal each robot needs.
-]
-
 = Division of Labour
 
 == How Could the Queue Recruit More Robots?
 
+#lead[The stimulus and the response are local. The number of active robots is a group outcome.]#cite(label("bonabeau1998thresholds"))
+
 - In response-threshold models of insect colonies, a task has an associated stimulus.
 - An individual with a lower threshold is more likely to respond at the same stimulus level.
 - For delivery robots, a locally visible backlog can be the stimulus. Idle robots decide whether to join.
-
-#v(0.5em)
-#lead[The stimulus and the response are local. The number of active robots is a group outcome.]#cite(label("bonabeau1998thresholds"))
 
 == A Probabilistic Response Threshold
 
@@ -145,13 +117,6 @@ Early variation gets amplified. With equal branches, an initial fluctuation can 
 - For $s=2$, thresholds $1$ and $4$ give start probabilities $0.8$ and $0.2$.
 
 #caption[Fixed response-threshold model with exponent two#cite(label("bonabeau1998thresholds")).]
-
-#speaker-note[
-  Ask what happens when the queue clears or the observation interval changes.
-  Explain that the formula governs entry into the active state. Specify stopping
-  or reassessment separately. This is a separate model from the adaptive
-  probability in the following case.
-]
 
 == Case Study: Distributed Object Retrieval
 
@@ -170,12 +135,6 @@ Labella and colleagues tested the controller with physical robots and in simulat
 
 #caption[Each robot executes this controller. Departure from rest is probabilistic. Search ends on a detection or a timeout#cite(label("labella2006division")).]
 
-#speaker-note[
-  This is a schematic of the logical states in the retrieval study. The two
-  outcomes of search provide different feedback to the robot. Follow both
-  paths back to Rest before introducing the departure probability update.
-]
-
 == Adaptation From Local Experience
 
 #pair(
@@ -187,6 +146,8 @@ Labella and colleagues tested the controller with physical robots and in simulat
 Robots with different local histories can spend different amounts of time searching#cite(label("labella2006division")).
 
 == What Did the Experiment Measure?
+
+#lead[Does adapting the departure probability improve retrieval?]
 
 - Compare adaptive departure probabilities with a control group using a fixed probability.
 - Use matched scenarios for where and when objects appear.
@@ -215,20 +176,10 @@ Changing the physical capabilities changes which robots can take over each task#
 2. Name the observation the rule requires. Explain how the robot obtains it.
 3. Design a comparison across two group sizes and choose one performance and one interference measure.
 
-#speaker-note[
-  Allow eight minutes in pairs. Example local rule: depart only when the
-  robot detects a free approach and the local waiting area exceeds a threshold.
-  A randomized retry can reduce repeated simultaneous starts. Compare equal
-  delivery demand with, for example, 4 and 12 robots. Track parcels per minute
-  and queue delay or blocked passages. Use the same layouts and demand traces
-  and repeat trials. Ask who can act when robots cannot see each other.
-]
-
 == From Local Rules to Evidence
+
+#lead[Which parts of the biological mechanism survived the translation to a robot controller?]
 
 - Specify what each robot senses, what it can do and what information it can share.
 - Identify the collective outcome and the feedback that could produce it.
 - Test whether the outcome persists under congestion, component failures and changes in task demand.
-
-#v(0.5em)
-#lead[Which parts of the biological mechanism survived the translation to a robot controller?]

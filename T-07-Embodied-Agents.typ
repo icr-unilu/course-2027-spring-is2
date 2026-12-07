@@ -1,4 +1,4 @@
-#import "@preview/touying:0.7.4": speaker-note, themes
+#import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme
 #import "slide-components.typ": lead, caption, pair, card
@@ -44,12 +44,6 @@
 
 #title-slide()
 
-#speaker-note[
-  90 minutes. Allow 25 min for embodiment and situatedness, 8 min for the historical
-  digression, 15 min for Braitenberg vehicles and 42 min for the delivery case,
-  exercise and discussion. The Belval map is fictional and schematic.
-]
-
 = Bodies in Environments
 
 == Embodied AI in Hangzhou
@@ -60,12 +54,6 @@
   companion-photo("humanoid-bartender.jpg", [Humanoid bartender], [Manipulates objects at a counter.]),
 )
 
-#speaker-note[
-  Compare the mobile platform with the fixed coffee station and the humanoid
-  bartender. Ask where each body's constraints enter the task. The delivery
-  platform motivates the fictional Belval case.
-]
-
 == Locomotion Beyond Corridors
 
 #hangzhou-gallery(
@@ -74,11 +62,6 @@
   companion-photo("rover.jpg", [Rover prototype], [Traverses a rough surface.]),
 )
 
-#speaker-note[
-  Ask which parts of the terrain each platform can cross and what it needs
-  to sense. Use these practical differences to introduce the robot's body.
-]
-
 == A Delivery Robot at Belval
 
 #lead[Carry a parcel from the lab to a drop-off point]
@@ -86,11 +69,6 @@
 #belval-map()
 
 #caption[A schematic route. A is the lab and C is the delivery point. Edge labels are simplified travel costs.]
-
-#speaker-note[
-  Opening prompt. If we give the robot a route as a list of corridors, what does it
-  still need to know or do to get there? Collect examples before introducing the loop.
-]
 
 == The Agent–Environment Loop
 
@@ -111,18 +89,11 @@ A human may choose the destination while the robot selects how to move#cite(labe
 
 == From World State to Sensor Reading
 
+#lead[Could two different situations give the robot the same reading?]
+
 - The world includes the robot's pose, obstacles and the door's actual condition.
 - The robot receives measurements such as range readings or wheel rotation.
 - It estimates relevant quantities from measurements, prior information and often a history of actions.
-
-#v(0.45em)
-#lead[Could two different situations give the robot the same reading?]
-
-#speaker-note[
-  A person and a trolley at the same distance can produce similar range readings.
-  Two visually similar corridors can be confused. Ask which ambiguity matters for
-  safe stopping and which matters for selecting the next corridor.
-]
 
 == The Body Changes the Task
 
@@ -174,12 +145,6 @@ A controller calibrated for a dry floor may need other settings on a slippery su
   ],
 )
 
-#speaker-note[
-  Keep this digression to eight minutes. Ask where the next turn comes from in
-  each example. Walter's robots are the bridge to Braitenberg. Shakey's
-  planning work at the Stanford Research Institute sets up the next lecture.
-]
-
 = Braitenberg Vehicles
 
 == Predict the First Turn
@@ -188,26 +153,11 @@ A controller calibrated for a dry floor may need other settings on a slippery su
 
 #caption[The same light is ahead and to the left. An excitatory link speeds up a wheel. An inhibitory link slows it down.]
 
-#speaker-note[
-  Adapted from the four vehicle examples in STAI AI-101 and Andrea Roli's
-  Braitenberg Vehicles slides. Assume the same positive baseline speed for
-  both wheels and keep the vehicle's starting pose fixed. Have students
-  predict the initial turn before showing the next slide.
-]
-
 == Four Circuits, Four Behaviours
 
 #braitenberg-vehicles(reveal-turn: true)
 
 #caption[The arrows show initial turns. The wiring also changes how speed varies with the light intensity#cite(label("braitenberg1984vehicles")).]
-
-#speaker-note[
-  The brighter left sensor makes the connected wheel faster in Vehicle 2
-  and slower in Vehicle 3. A differential-drive vehicle turns towards the
-  slower wheel. The classic names describe the visible behaviour. The
-  drawing gives the first turn from this pose. Have students move the light
-  in the next slide to see how changing readings redirect the vehicle.
-]
 
 == Try It: Braitenberg Playground
 
@@ -220,12 +170,6 @@ A controller calibrated for a dry floor may need other settings on a slippery su
 #v(0.5em)
 The #link("https://www.webandcircuits.com/lab/vehicles/")[*Vehicle Builder Sandbox*] also lets you compare all four presets shown here.
 
-#speaker-note[
-  Budget four to five minutes within the Braitenberg digression. The core
-  comparison is 2a versus 2b. If time permits, change the sign of the links
-  while retaining a positive base speed to connect to vehicles 3a and 3b.
-]
-
 = Designing for the Physical Task
 
 == Frames of Reference
@@ -237,13 +181,9 @@ The #link("https://www.webandcircuits.com/lab/vehicles/")[*Vehicle Builder Sandb
   card([Map frame], [A waypoint identifies the junction regardless of the robot's heading.]),
 )
 
-#speaker-note[
-  Rotate the robot in a sketch while keeping the person fixed. The person's map
-  position is unchanged, but their bearing in the robot frame changes. Ask what
-  the controller needs to align those frames.
-]
-
 == What Should the Robot Estimate?
+
+#lead[Choose the estimate that the next decision needs]
 
 - *For stopping:* distance to obstacles along the current direction of travel.
 - *For following a route:* pose relative to the next waypoint.
@@ -260,14 +200,6 @@ These estimates use different evidence and may be updated at different rates.
 2. Name a relevant physical limit of the body.
 3. Choose an action when visibility is poor and an action when the path becomes obstructed.
 
-#speaker-note[
-  Allow eight minutes in pairs, then compare answers. Example: infer limited
-  visibility from map geometry or local sensing, detect the person once visible,
-  and reduce speed before entering the corner. If the path is obstructed, stop
-  within the measured stopping envelope. Ask who chooses the destination and who
-  chooses the immediate motion.
-]
-
 == Debrief: Which Loop Closes?
 
 #pair(
@@ -280,11 +212,8 @@ The delivery objective constrains both decisions. The two decisions need differe
 
 == Where the Next Lectures Start
 
-- *Planning* asks which sequence of actions can reach the delivery goal.
-- *Navigation and search* locate the robot and find a feasible route.
-- *Robot controller architectures* determine which component makes each decision.
-- *Robot learning* improves behaviour from demonstrations or interaction.
-- *Swarm robotics* studies how robots coordinate through local interactions.
-
-#v(0.45em)
 #lead[At every level, ask what the robot senses, what it can do and how the environment can change.]
+
+- *Planning and navigation* select actions and find a feasible route.
+- *Control and learning* determine how the robot executes a skill and improves it through experience.
+- *Swarm robotics* extends the delivery task to interacting robots.
