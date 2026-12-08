@@ -105,9 +105,19 @@
 
 == A New Edition of IS2
 
-#lead[This course has been reorganized…]
-
-#align(center)[#image("images/overview/reorganisation.svg", width: 74%, alt: "Palpatine proclaims the reorganisation from the Senate rostrum")]
+// Keep the Imgflip frame at its native aspect ratio and typeset the new subtitle.
+#align(center)[
+  #link("https://imgflip.com/memegenerator/340530732/The-republic-will-be-reorganized")[
+    #block(width: 19cm, height: 19cm * 361 / 844, clip: true)[
+      #place(top + left, image("images/overview/palpatine-senate.png", width: 100%,
+        alt: "Palpatine addressing the Galactic Senate"))
+      #place(bottom + center, block(width: 100%, height: 19cm * 78 / 844,
+        fill: black, align(center + horizon, text(fill: white, size: 23pt, weight: "bold")[
+          The course will be reorganized
+        ])))
+    ]
+  ]
+]
 #align(center)[…and by imperial decree, every simulation shall record its seed.]
 
 == Time schedule
