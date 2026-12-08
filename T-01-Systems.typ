@@ -135,9 +135,13 @@ Science can explain why the robot gets stuck. Engineering uses that understandin
 
 #lead[Three judgements you will hear in this course]
 
-#align(center)[#image("images/overview/horse.svg", width: 82%, alt: "A single horse, sketched on the left and carefully rendered on the right")]
-#align(center)[#block(width: 82%)[
-  #grid(columns: (1fr, 1fr, 1fr), align: center,
+#align(center)[#block(width: 16cm)[
+  #link("https://imgflip.com/memegenerator/354220673/Unfinished-Horse")[
+    #image("images/overview/unfinished-horse.jpg", width: 100%,
+      alt: "A horse with a stick-figure head on the left, a partly shaded body and detailed hindquarters on the right")
+  ]
+  #set text(size: 16pt)
+  #grid(columns: (1fr, 1fr, 1.2fr), align: center,
     [*Suboptimal*], [*Perfectible*], [*Technical excellence*])
 ]]
 #v(0.35em)
