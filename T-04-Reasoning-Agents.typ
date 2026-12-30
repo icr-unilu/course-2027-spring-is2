@@ -15,7 +15,7 @@
 
 == Agents and their Environment (Part I)
 
-#lead[How does an action affect the next percept?]
+#lead[An action changes the conditions of subsequent perception]
 
 #agent-environment(height: 7cm)
 
@@ -23,39 +23,39 @@
 
 == Agents and their Environment (Part II)
 
-#lead[What information reaches the action selector?]
+#lead[Perception and action selection as functions]
 
 - *Perception* maps an environment state to a percept: $E arrow.r P$.
 - *Action selection* can depend on percept history: $P^* arrow.r A$.
-- Two states can yield the same percept. Can the agent distinguish them using earlier percepts?
+- Distinct states may produce the same percept. Earlier observations can disambiguate some of these states.
 
 == Agent Actions
 
-#lead[The robot issued an “open” command. Can it cross the doorway?]
+#lead[Applicability, effects and execution]
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.6cm, align: top,
-  card([Preconditions], [What must hold for the action to be applicable?]),
-  card([Expected effects], [What changes should the action produce?]),
-  card([Observed outcome], [What actually happened after execution?]),
+  card([Preconditions], [The robot is at the door and the lock is disengaged.]),
+  card([Expected effects], [The open command should make the passage accessible.]),
+  card([Observed outcome], [A jam can leave the passage obstructed after the command.]),
 )
 
 #v(0.5em)
-Which observation would justify updating the belief that the door is open?
+Belief revision after execution must take the observed outcome into account.
 
 == Agent Environments
 
 #lead[Three distinctions affect the architecture]
 
-- *Observability:* can the agent access the relevant state?
-- *Determinism:* is the effect of an action determined by the current state?
-- *Dynamics:* can the world change while the agent reasons?
+- *Observability* determines which aspects of the state the agent can perceive.
+- *Determinism* concerns whether the current state and action uniquely determine the next state.
+- *Dynamics* concerns changes that occur during deliberation.
 
 #v(0.4em)
 Chess and road driving place different demands on the agent#cite(label("russell2021aima")).
 
 == Reactive Systems (Part I)
 
-#lead[How long must the system remain responsive?]
+#lead[The interaction can continue for the lifetime of the system]
 
 #pair(
   card([Functional view], [Compute a result from an input, then return it.]),
@@ -76,7 +76,7 @@ Consider the rule “stop if the front sensor reports an obstacle”.
 The same reading triggers the same action, whether the robot has just stopped or has been waiting for a minute#cite(label("wooldridge2009introduction")).
 
 #v(0.35em)
-What would the agent need to remember to request a detour after a minute?
+Requesting a detour after a minute of waiting requires information about the past.
 
 == Stateful Agents
 
@@ -89,7 +89,7 @@ What would the agent need to remember to request a detour after a minute?
 - If the obstruction persists for a minute, request a detour.
 
 #v(0.3em)
-Which two histories now lead to different actions for the *same* reading?
+Two identical range readings now yield different actions depending on the elapsed time.
 
 == Intelligent Agent Behaviour
 
@@ -102,7 +102,7 @@ Which two histories now lead to different actions for the *same* reading?
 )
 
 #v(0.4em)
-A robot stops, looks for a detour and warns its peers. Which capability does each step illustrate?#cite(label("wooldridge1995agents"))
+The same robot can react to an obstacle, initiate a search for a detour and communicate the obstruction to its peers#cite(label("wooldridge1995agents")).
 
 = Intentional Systems
 
@@ -146,12 +146,12 @@ A useful abstraction can support design and explanation without copying a human 
 #lead[A robot reports that the door is blocked]
 
 #pair(
-  card([Epistemic reasoning], [What should I believe about the world?]),
-  card([Practical reasoning], [What should I do, given my beliefs and objectives?]),
+  card([Epistemic reasoning], [Assess the source and age of the report before revising the belief about the door.]),
+  card([Practical reasoning], [Given that belief and a delivery deadline, choose between waiting and taking a detour.]),
 )
 
 #v(0.5em)
-Is the report still reliable? If so, should we wait or take the longer route?
+The same belief can justify different actions for agents with different objectives.
 
 == Practical Reasoning
 
@@ -188,7 +188,7 @@ Stability avoids reconsidering every choice from scratch#cite(label("bratman1999
 )
 
 #v(0.5em)
-The battery will last for one more trip. Does the robot head for the charger or finish the delivery?
+A limited battery may prevent a robot from pursuing delivery and recharging in the same trip.
 
 == Intentions (Part III)
 
@@ -196,7 +196,7 @@ The battery will last for one more trip. Does the robot head for the charger or 
 
 #belval-map(door: "blocked", detour: true, height: 5.5cm)
 
-At B, the robot commits to the detour via A and D. It expects to use more energy. Does it intend to do so?
+At B, the robot commits to the detour via A and D. Higher energy consumption is a foreseeable side effect.
 
 #caption[Intentions need not extend to every consequence the agent believes will follow#cite(label("bratman1999intention")).]
 
@@ -225,7 +225,7 @@ At B, the robot commits to the detour via A and D. It expects to use more energy
 - Reconsider when relevant changes undermine the current commitment.
 
 #v(0.4em)
-If replanning takes longer than the expected wait, what might still justify it?
+The time spent deliberating contributes to the total cost of changing a plan.
 
 = Belief, Desire and Intention
 
@@ -244,7 +244,7 @@ BDI makes practical reasoning explicit in the agent architecture#cite(label("rao
 
 == The BDI Model (Part II)
 
-#lead[When should the robot revise its map?]
+#lead[Belief revision under partial observability]
 
 - Percepts and messages can update the belief base.
 - Information can be incomplete or out of date.
@@ -270,9 +270,9 @@ Many BDI implementations select and refine stored plans rather than planning fro
 #lead[Three parts of a plan]
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.6cm, align: top,
-  card([Trigger], [Which event makes this plan relevant?]),
-  card([Context], [Under which beliefs is the plan applicable?]),
-  card([Body], [Which actions or subgoals should be attempted?]),
+  card([Trigger], [An event makes the plan relevant.]),
+  card([Context], [A condition on the beliefs determines applicability.]),
+  card([Body], [A sequence of actions and subgoals defines the attempt.]),
 )
 
 #v(0.4em)
@@ -309,7 +309,7 @@ The body can introduce subgoals whose execution expands the current intention.
 
 == Reconsidering Intentions
 
-#lead[Which events justify reconsidering an intention?]
+#lead[Commitment persists until there are grounds for revision]
 
 - Drop an intention that has succeeded.
 - Drop or revise one that is no longer achievable.
@@ -320,22 +320,22 @@ A blocked door invalidates the plan through B. Should the robot also drop its in
 
 == BDI: Model and Implementation
 
-#lead[Where does the implementation store commitments?]
+#lead[From a theory of agency to an executable interpreter]
 
 - The intentional stance provides an explanatory viewpoint.
 - A BDI architecture organises state, plans and control.
 - Platforms such as Jason provide programming mechanisms for that organisation#cite(label("bordini2007jason")).
 
 #v(0.4em)
-When a plan fails, which part of the stored intention survives?
+An implementation specifies when to suspend an intention, resume it or discard it after a failure.
 
 == From Reasoning Agents to Computational Logic
 
-#lead[What would it take to justify the decision to change route?]
+#lead[Justifying a change of route]
 
-- How should beliefs, goals and action conditions be represented?
-- Which conclusions can be justified from those representations?
-- Which reasoning procedures can run within the available resources?
+- Represent the available connections and the robot’s beliefs about them.
+- Make the conditions for traversing each connection explicit.
+- Use those conditions to derive the set of feasible routes.
 
-#v(0.4em)
-Suppose the robot believes B–C is blocked. Does it follow that C is unreachable?
+#v(0.45em)
+The fact that B–C is blocked rules out one connection. Proving that C is unreachable would require excluding every alternative path.

@@ -7,6 +7,8 @@
 #import "slide-components.typ": lead, caption, pair, card, code, artwork
 #let pic = artwork.with("T-06")
 
+#let sat = json("data/examples.json").sat
+
 #title-slide()
 
 = Classical Reasoning
@@ -22,7 +24,7 @@
 - The representation determines which question the solver actually answers.
 
 #v(0.4em)
-If $S$ omits the snow on a mountain pass, what can a proof about route availability tell us?#cite(label("russell2021aima"))
+The conclusion is relative to $S$. An omitted road closure cannot constrain the routes in a model of $S$#cite(label("russell2021aima")).
 
 == Proofs and Countermodels
 
@@ -38,7 +40,7 @@ A timeout supplies neither a proof nor a countermodel#cite(label("robinson1965re
 
 == Automated and Interactive Proving
 
-#lead[Who guides the construction of a proof?]
+#lead[The division of work between a human and a proof procedure]
 
 #pair(
   card([Automated prover], [Searches for a proof without requiring a human to choose each step.]),
@@ -46,11 +48,11 @@ A timeout supplies neither a proof nor a countermodel#cite(label("robinson1965re
 )
 
 #v(0.5em)
-Which part of the proof could we delegate once a human has supplied a useful lemma?
+A human may supply an induction invariant and delegate the resulting proof obligations to a solver.
 
 == Decidability and Limits
 
-#lead[What does a timeout tell us about validity?]
+#lead[Decidability is a property of a class of problems]
 
 - A *decision procedure* terminates with yes or no for every input in its scope.
 - First-order validity is *semi-decidable*: a complete fair proof search can find every valid formula, but need not halt on an invalid one.
@@ -63,12 +65,12 @@ Restricting the logic or the problem can make decision procedures possible#cite(
 
 #lead[Separate valid steps from the strategy that selects them]
 
-- *Inference system:* which derivation steps are allowed?
-- *Search strategy:* which rule and data should be considered next?
+- An *inference system* defines the admissible derivation steps.
+- A *search strategy* chooses which rule to apply and to which premises.
 - *Guarantees:* soundness, completeness and termination are separate properties.
 
 #v(0.4em)
-A sound rule can derive the same fact indefinitely. Which property does that put at risk?
+A strategy that repeatedly derives the same fact can fail to terminate even when every inference is sound.
 
 == Satisfiability (Part I)
 
@@ -83,11 +85,11 @@ The Fellowship must choose one route: Caradhras ($C$) or Moria ($M$). Snow block
 - $not C$: exclude the blocked pass.
 
 #v(0.3em)
-A satisfying assignment is $C = "false"$, $M = "true"$.
+The unique satisfying assignment is $C = #sat.c$, $M = #sat.m$.
 
 == Satisfiability (Part II)
 
-#lead[How much search does this instance require?]
+#lead[Unit propagation fixes both truth values]
 
 #align(center)[$ (C or M) and (not C or not M) and not C $]
 
@@ -98,7 +100,7 @@ A satisfying assignment is $C = "false"$, $M = "true"$.
 )
 
 #v(0.4em)
-Unit propagation suffices here. DPLL branches when choices remain and backtracks on conflicts#cite(label("davis1962machine")). Which choice reappears if we remove $not C$?
+Unit propagation suffices here. DPLL branches when choices remain and backtracks on conflicts#cite(label("davis1962machine")). Removing $not C$ leaves #sat.count satisfying assignments.
 
 = Defaults and Explanations
 
@@ -137,28 +139,20 @@ Failure to prove #raw("blocked(moria)") does not establish that Moria is safe.
 )
 
 #v(0.4em)
-Which stable model survives if we add the integrity constraint #raw(":- via_caradhras.")?#cite(label("lifschitz2019asp"))
+The integrity constraint #raw(":- via_caradhras.") eliminates the second answer set#cite(label("lifschitz2019asp")).
 
 == Abductive Reasoning
 
-#lead[The beacon of Gondor is lit. Has someone called for help?]
+#lead[An explanation for the silent dog in _Silver Blaze_]
 
-#grid(columns: (1fr, 1.1fr), gutter: 1.1cm, align: top,
-  [
-    #image("images/T-06/beacon.jpg", width: 100%, height: 6.1cm, fit: "contain",
-      alt: "A beacon burning at dusk on Dover’s Hill.")
-    #caption[#link("https://commons.wikimedia.org/wiki/File:Burning_beacon_on_Dover%27s_Hill_-_geograph.org.uk_-_8065067.jpg")[_Burning beacon on Dover’s Hill_, Philip Halling] \
-      Geograph / #link("https://creativecommons.org/licenses/by-sa/2.0/")[CC BY-SA 2.0]]
-  ],
-  [
-    *Two hypotheses* fit the observation. The watch has raised the alarm, or the guards are testing the beacon.
+Holmes learns that someone took the horse from its stable at night. The watchdog raised no alarm#cite(label("doyle1894blaze")).
 
-    *Abduction* seeks hypotheses that explain the evidence and remain consistent with our background knowledge#cite(label("kakas1992abductive")).
-  ],
-)
+#v(0.2em)
+*Hypothesis.* The dog knew the visitor. Given the dog’s usual behaviour, familiarity would explain the silence. The observation alone does not establish familiarity.
 
-#v(0.4em)
-A test was scheduled for tonight. Does that rule out an alarm?
+#v(0.25em)
+*Abduction.* Given background knowledge $K$ and an observation $O$, seek a hypothesis $H$ such that#cite(label("kakas1992abductive"))
+#align(center)[$ K union H models O quad "and" quad K union H " is consistent." $]
 
 = Verification and Applications
 
@@ -175,22 +169,24 @@ For a team of $n$ robots, each with three local states, there are up to $3^n$ jo
 
 == Model Checking (Part II)
 
-#lead[Can we guarantee that the Ring-bearer is never detected?]
+#lead[Mutual exclusion at a doorway]
 
-#pic("model-checking", "Wearing the Ring from the hidden state allows detection.", height: 8cm)
+A robot that observes an empty doorway becomes _Ready_. In a separate step, it enters without checking again. Each step belongs to one robot.
 
-#caption[The sequence Hidden → Worn → Hidden avoids detection. Why does one safe execution tell us so little?]
+#pic("model-checking", "A checks, B checks, A enters, B enters. Both robots occupy the doorway.", height: 5.85cm)
+
+#caption[The shortest violation takes four steps. Making the check and entry atomic eliminates this counterexample and all other violations in the two-robot model.]
 
 == Reasoning about Actions
 
-#lead[Describe change without forgetting what stays the same]
+#lead[The frame problem concerns what persists when an action changes the world]
 
-- *Preconditions:* when can an action be performed?
-- *Effects:* which properties change after it?
-- *Frame problem:* how do we represent what remains unchanged?
+- *Preconditions* specify when the robot can enter the doorway.
+- *Effects* specify changes to the robot’s location and the occupancy of the doorway.
+- *Persistence* accounts for unaffected facts, such as the parcel remaining on board.
 
-#v(0.5em)
-Frodo travels from the Shire to Rivendell. Which rule lets us infer that he still carries the Ring?#cite(label("russell2021aima"))
+#v(0.35em)
+In STRIPS, facts that do not occur in an action’s add or delete lists retain their previous truth values#cite(label("russell2021aima")).
 
 == Logic in Intelligent Systems
 
@@ -203,11 +199,11 @@ Frodo travels from the Shire to Rivendell. Which rule lets us infer that he stil
 )
 
 #v(0.4em)
-A route can satisfy the encoded constraints and still be hazardous. Which assumptions would you verify before departure?
+Verification concerns the encoded model. Validation concerns how well its assumptions describe the actual environment.
 
 == What a Solver’s Answer Establishes
 
-#lead[What may the agent conclude?]
+#lead[The result depends on the procedure and its assumptions]
 
 #table(columns: (1fr, 2.45fr), stroke: (x: none, y: 0.6pt + rgb("#d1dcde")), inset: 10pt,
   table.header([*Result*], [*Interpretation*]),
@@ -218,4 +214,4 @@ A route can satisfy the encoded constraints and still be hazardous. Which assump
 )
 
 #v(0.45em)
-Which of these results could justify closing a route to traffic?
+A countermodel refutes entailment. A timeout leaves entailment undecided.

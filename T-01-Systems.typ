@@ -6,48 +6,46 @@
 
 #show: embodied-theme.with([Systems], duration: 60)
 
+#let sorting = json("data/examples.json").sorting
+
 #title-slide()
 
-= Fundamental Questions
+= Levels of Description
 
 == Intelligent Systems
 
-#lead[Two robots stop at a doorway. Both are waiting for the other.]
+#lead[The unit of analysis determines which properties we can explain]
 
-#grid(columns: (1fr, 1fr), gutter: 1.4cm, align: top,
+#grid(columns: (1fr, 1fr), gutter: 1.2cm,
   [
-    *Intelligent*
+    *An individual agent*
 
-    Was stopping a good decision?
-
-    What would count as evidence that a robot can adapt?
+    A mobile robot selects actions on the basis of its observations, its internal state and its objectives.
   ],
   [
-    *Systems*
+    *A system of agents*
 
-    Are we studying a controller, a robot, or the pair?
-
-    Where does the doorway belong?
+    The motion of each robot changes the conditions under which the others perceive and act.
   ],
 )
 
-#v(0.65em)
-Can two perfectly reasonable decisions prevent both robots from making progress?
+#v(0.55em)
+Two robots can each obey a collision avoidance rule and still block one another at a doorway.
 
 == Foundational Questions
 
-#lead[What are we studying when we study intelligent systems?]
+#lead[Three levels of description]
 
-- What can science explain and engineering build?
-- Which aspects of a computer does a computational model capture?
-- Where do we draw the boundary of a system?
+- *Computation* concerns the operations a component performs and how they evolve in time.
+- *Interaction* concerns the ways in which one component can affect another.
+- *Organisation* concerns the relations that constrain the behaviour of the whole.
 
-#v(1em)
-What changes in our explanation when we move the boundary from one robot to the pair?
+#v(0.55em)
+Which properties of the system can we infer from the properties of its components?
 
 = On Computer Science
 
-== What is Science? (Part I)
+== Science and Empirical Evidence
 
 #lead[Knowledge and understanding grounded in evidence]
 
@@ -57,7 +55,7 @@ Science investigates the natural and social world through systematic observation
 - Build a model that could explain the observation.
 - Test a prediction against new observations.
 
-== What is Science? (Part II)
+== Phenomena and Noumena
 
 #grid(columns: (1fr, 1fr), gutter: 1.4cm,
   [#lead[Phenomena]
@@ -75,9 +73,9 @@ Science investigates the natural and social world through systematic observation
 )
 
 #v(0.7em)
-A trajectory records *where* the robot went. A model proposes *why* it followed that path.
+A scientific model selects properties of the phenomena and relates them through explicit assumptions#cite(label("omicini2025roots")).
 
-== What is Science? (Part III)
+== The Scope of a Model
 
 #align(center)[
     #image("images/T-01/all-models-are-wrong-but-some-are-useful.jpeg", height: 100%)
@@ -85,42 +83,37 @@ A trajectory records *where* the robot went. A model proposes *why* it followed 
 
 == Scientific Explanation
 
-#lead[Why does the robot keep hitting the same door frame?]
+#lead[A model can account for apparently unrelated observations]
+
+Observers recorded bright comets in 1531, 1607 and 1682.
+
+#v(0.3em)
+In 1705, Edmond Halley used Newtonian mechanics to reconstruct their orbits. The similarity of the orbital parameters suggested that the three observations concerned *the same body*#cite(label("nasaHalley")).
+
+#v(0.4em)
+This interpretation explains the recurrence of the observations in terms of a single periodic orbit.
+
+== Prediction and Empirical Tests
+
+#lead[An explanation has consequences beyond the observations used to build it]
 
 #grid(columns: (1fr, 1fr), gutter: 1.2cm, align: top,
   [
-    *Hypothesis A · Sensing*
+    *Prediction*
 
-    The frame enters the sensor’s field of view too late.
-
-    At which position does it first appear in the readings?
+    Halley predicted that the comet would return in 1758. The observations available in 1705 constrained the orbit he used.
   ],
   [
-    *Hypothesis B · Control*
+    *Independent observation*
 
-    The controller reacts too slowly to a timely reading.
-
-    How long elapses between detection and braking?
+    The comet reappeared in 1758. Its return supplied evidence that was unavailable when Halley formulated the prediction#cite(label("nasaHalley")).
   ],
 )
 
-#v(0.5em)
-The collision alone is compatible with both explanations.
+#v(0.55em)
+The distinction also matters in computation. A model fitted to execution traces can be tested on previously unseen runs.
 
-== Prediction
-
-#lead[What would we observe on the next run?]
-
-Suppose the robot keeps moving at speed $v$ for a fixed delay $tau$ after detection.
-
-#align(center)[#text(size: 1.35em)[$ d_"delay" = v tau $]]
-
-Double the speed. The distance travelled *before braking starts* should double.
-
-#v(0.45em)
-Which two events would you timestamp to test this prediction?
-
-== What is Engineering?
+== Engineering Design
 
 #lead[Designing artefacts to meet requirements under constraints]
 
@@ -131,11 +124,11 @@ Engineering is concerned with designing how things should work to achieve object
 - Evaluate it against the requirements.
 
 #v(0.7em)
-A robot that never moves never hits the door frame. What requirement did we forget?
+For a mobile robot, collision avoidance is a safety requirement. Reaching the destination is a separate requirement.
 
 == A Vocabulary for Design Reviews
 
-#lead[Three judgements you will hear in this course]
+#lead[A design judgement depends on the specification]
 
 #align(center)[#block(width: 16cm)[
   // Use one grid for the dividers and the labels. The original 800 × 450 image stays intact.
@@ -152,9 +145,9 @@ A robot that never moves never hits the door frame. What requirement did we forg
   )
 ]]
 #v(0.35em)
-#align(center)[“Suboptimal” for which objective? Show me a better feasible solution.]
+#align(center)[Suboptimality requires a criterion and a better feasible alternative.]
 
-== What is Computer Science?
+== The Scope of Computer Science
 
 #lead[The phenomena surrounding computers]
 
@@ -163,11 +156,11 @@ Newell, Perlis and Simon connect a science with its object of study: plants for 
 #v(0.7em)
 But the meaning of *computer* changes as the field develops.
 
-What do a calculator, a robot controller and a network of computers have in common?
+The shift from isolated machines to interacting processes changes the range of phenomena to be explained.
 
-== What is the Object of Study of Computer Science?
+== Algorithms and Physical Machines
 
-#lead[What can we study independently of a particular machine?]
+#lead[Abstraction from the implementation]
 
 Run the same controller on two processors.
 
@@ -175,7 +168,7 @@ Run the same controller on two processors.
 - The processors may take different amounts of time to produce them.
 
 #v(0.55em)
-What changes for the *algorithm*? What changes for the *robot*?#cite(label("newell1967computer"))
+The timing difference matters when a controller must respond before a physical deadline#cite(label("newell1967computer")).
 
 == An Evolving Object of Study
 
@@ -197,9 +190,9 @@ A progression discussed by Denning#cite(label("denning2009field")).
 
 = On Computation
 
-== What is Computation?
+== Algorithms and Interaction
 
-#lead[When has a robot finished computing?]
+#lead[Terminating algorithms and ongoing interactions]
 
 Sorting a finite list has a clear stopping condition. A controller may keep acting for as long as the robot is in service.
 
@@ -217,9 +210,9 @@ Two views help us describe both cases#cite(label("freeman2011harmful")).
 - Specify well-defined transformation rules.
 - Apply those rules to obtain a result#cite(label("conery2010symbols")).
 
-#input-output(input: "[7, 2, 10]", process: "Sort", output: "[2, 7, 10]", height: 5.2cm)
+#input-output(input: sorting.input, process: "Numeric sort", output: sorting.numeric, height: 5.2cm)
 
-How would lexicographic order change the result if the inputs were strings?
+Ordering the strings lexicographically yields #raw(sorting.lexical).
 
 == Computation as Process
 
@@ -232,7 +225,7 @@ A process is a succession of actions or changes. Frailey develops a process-orie
 - A service handles a continuing stream of requests.
 
 #v(0.6em)
-What would a test miss if it checked only the *last* wheel command?
+For a controller, the sequence and timing of commands form part of the observable behaviour.
 
 == Broadening the View of Computation
 
@@ -244,7 +237,7 @@ Denning highlights several issues when defining computation#cite(label("denning2
 - discrete and continuous descriptions.
 
 #v(0.7em)
-The robot moves continuously. Its controller samples the range sensor every 50 ms. Which events might be missed between samples?
+A controller sampling a sensor every 50 ms may miss an event that begins and ends between two samples.
 
 == Computational Models
 
@@ -257,11 +250,11 @@ The robot moves continuously. Its controller samples the range sensor every 50 m
 #v(0.6em)
 For a robot team, we also need to describe *interaction, location, resources and timing*.
 
-== What is a Machine?
+== Machines and Transformations
 
 #lead[Inputs, outputs and transformations]
 
-At a given instant, can we predict the next output from the input alone?
+The current input suffices to determine the output only for a memoryless deterministic machine.
 
 - *Input:* what affects it from the outside.
 - *Output:* how it affects the outside.
@@ -270,7 +263,7 @@ At a given instant, can we predict the next output from the input alone?
 #v(0.7em)
 The same low battery reading can trigger different commands on the way to the dock and while charging.
 
-== What is a Computing Machine?
+== Computing Machines
 
 #lead[Information processing implemented by a machine]
 
@@ -299,7 +292,7 @@ We distinguish the *process*, the *machine* on which it runs, and its *context*.
 
 == Context for Computation
 
-#lead[Which constraints belong in a model of robot motion?]
+#lead[Physical constraints on computation]
 
 #grid(columns: (1fr, 1fr), column-gutter: 1.3cm, row-gutter: 0.65em, align: center + top,
   [*Machine and resources*], [*Time and space*],
@@ -307,8 +300,8 @@ We distinguish the *process*, the *machine* on which it runs, and its *context*.
     "Raspberry_Pi_4_Model_B_-_Top.jpg", "Laserlicht", height: 5.85cm, share-alike: true),
   commons-photo("T-01/roomba-trace", "A long exposure records a cleaning robot’s paths around furniture",
     "Roomba_time-lapse.jpg", "Chris Bartle", height: 5.85cm),
-  [Can this board process one scan before the next arrives?],
-  [A 45-minute exposure traces the path. Can we infer the speed at each turn?],
+  [The processor and available memory limit how much work fits in a sampling period.],
+  [The exposure records 45 minutes of motion. Speed along the path requires timing data.],
 )
 
 == Timed, Spatial and Situated Computation
@@ -322,7 +315,7 @@ We distinguish the *process*, the *machine* on which it runs, and its *context*.
 #v(0.7em)
 A correct motor command can still be useless if it arrives too late or is applied in the wrong place.
 
-== What is a System?
+== Components and Relations
 
 #lead[Interrelated components considered as a whole]
 
@@ -360,7 +353,7 @@ The interaction rules are part of the description of the system.
 
 == Context for a Computational System
 
-#lead[Separate contexts, a shared context, or both?]
+#lead[Local resources and shared environmental conditions]
 
 - Each process can have its own machine, resources and local state.
 - Several processes can share resources and environmental conditions.
@@ -371,7 +364,7 @@ Two robots have different positions and batteries, but may share a doorway, a co
 
 == Local and Shared Contexts
 
-#lead[What is local, and what couples the components?]
+#lead[Interaction couples processes with distinct local states]
 
 #diagram("<rect x='20' y='20' width='960' height='300' rx='16' class='boundary'/><text x='45' y='60' class='accent'>Shared context</text><rect x='75' y='90' width='350' height='185' rx='12' class='node'/><text x='250' y='135' text-anchor='middle'>Local context A</text><rect x='575' y='90' width='350' height='185' rx='12' class='node'/><text x='750' y='135' text-anchor='middle'>Local context B</text><circle cx='250' cy='210' r='45' fill='#c4dde7' stroke='#23373b' stroke-width='2'/><text x='250' y='220' text-anchor='middle'>A</text><circle cx='750' cy='210' r='45' fill='#c4dde7' stroke='#23373b' stroke-width='2'/><text x='750' y='220' text-anchor='middle'>B</text><path d='M300 210 H700' class='edge'/>", height: 6.2cm)
 
@@ -412,24 +405,24 @@ Components execute on different devices and interact through communication.
 - Different components can observe events in different orders.
 
 #v(0.7em)
-A sends “door clear” and B receives it. What can we infer about event order if the two clocks disagree?
+The send event precedes the corresponding receive event, even when the local clocks disagree.
 
 == Spatial and Temporal Contexts
 
 #lead[Where things happen and how events are related in time]
 
 #table(columns: (1fr, 2fr), inset: 8pt, stroke: 0.4pt + rgb("d8dfe1"),
-  [*Context*], [*Questions for a robot team*],
-  [Spatial], [Where are the robots? Which resources and communication links connect them?],
-  [Temporal], [Which events precede others? Are clocks synchronised? What delays are possible?],
+  [*Context*], [*Relevant properties of a robot team*],
+  [Spatial], [Positions, distances, shared resources and communication links.],
+  [Temporal], [Causal precedence, clock synchronisation and communication delays.],
 )
 
 #v(0.7em)
-Sending a message precedes its receipt. Two unrelated readings may be concurrent#cite(label("lamport1978time")).
+For Lamport’s _happened-before_ relation, two readings are concurrent if neither causally precedes the other#cite(label("lamport1978time")).
 
 = Agents and Environment
 
-== What is an Agent?
+== Agents
 
 #lead[An autonomous system that perceives and acts in an environment]
 
@@ -501,7 +494,7 @@ What is outside the agent can be inside the system we analyse.
 
 Robots can exchange messages, compete for a charger or change what others encounter.
 
-Can A prevent B from charging without sending it a single message?
+Occupying the only charging station affects the other robot through the environment.
 
 = Conclusion
 
@@ -515,8 +508,8 @@ Can A prevent B from charging without sending it a single message?
 
 == The Whole and Its Parts
 
-#lead[What did the individual tests fail to establish?]
+#lead[Safety and progress are distinct system properties]
 
-#diagram("<text x='500' y='33' text-anchor='middle' class='accent'>Every robot: &quot;My controller passed its tests.&quot;</text><rect x='320' y='65' width='360' height='215' rx='8' fill='#edf3f4' stroke='#23373b' stroke-width='2'/><path d='M425 70 V275 M575 70 V275' stroke='#b4c3c6' stroke-width='7'/>" + robot(447,75,"") + robot(447,185,"") + "<text x='70' y='160' class='small'>No collisions.</text><text x='705' y='205' class='small'>No progress either.</text><text x='500' y='325' text-anchor='middle' class='accent'>The system: &quot;We are still in the corridor.&quot;</text>", height: 6.5cm)
+#diagram("<text x='500' y='33' text-anchor='middle' class='accent'>Two robots share a narrow passage</text><rect x='320' y='65' width='360' height='215' rx='8' fill='#edf3f4' stroke='#23373b' stroke-width='2'/><path d='M425 70 V275 M575 70 V275' stroke='#b4c3c6' stroke-width='7'/>" + robot(447,75,"") + robot(447,185,"") + "<text x='70' y='160' class='small'>No collision</text><text x='705' y='205' class='small'>No progress</text><text x='500' y='325' text-anchor='middle' class='accent'>Each robot waits for the other to move</text>", height: 6.5cm)
 
-Each controller preserves *safety* by stopping. The pair lacks a rule for yielding. How would you test *progress*?
+The stopping rule prevents a collision in this configuration. Guaranteeing progress requires an additional coordination mechanism, such as a priority rule.

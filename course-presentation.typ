@@ -31,7 +31,6 @@
     ]
   ]
 ]
-#align(center)[…and by imperial decree, every simulation shall record its seed.]
 
 == Weekly schedule
 
@@ -74,7 +73,7 @@ Rooms vary. Check the weekly timetable and Moodle for changes.
 
 == Where to find the material
 
-#lead[Where should I look first?]
+#lead[Course material and announcements]
 
 - *Moodle* for announcements, deadlines, assessment submissions and changes to the timetable.
 
@@ -138,7 +137,7 @@ Rooms vary. Check the weekly timetable and Moodle for changes.
 
 == Use of generative artificial intelligence
 
-#lead[Which decisions can you defend?]
+#lead[Responsibility for the submitted work]
 
 - Include a *GenAI disclosure* in your report, even if you used no tools.
 - Explain your design choices and how you tested them.

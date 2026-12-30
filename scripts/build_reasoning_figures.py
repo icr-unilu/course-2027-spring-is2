@@ -6,10 +6,8 @@ from pathlib import Path
 from diagram_support import INK, ACCENT, text as txt, box, arrow as edge, save_svg
 ROOT=Path(__file__).resolve().parents[1]
 
-
 def save(group, name, body, h=380):
     save_svg(ROOT / 'images' / group / name, body, h)
-
 
 s=box(20,35,270,75,'Beliefs')+box(365,35,270,75,'Goal / intention')+box(710,35,270,75,'Available actions')
 s+=box(325,180,350,70,'Means–ends reasoning','#fff0df')+box(325,310,350,65,'Plan to attempt')
@@ -28,15 +26,64 @@ s+=txt(185,75,'t₀',30)+txt(500,75,'t₁',30)+txt(815,75,'t₂',30)
 s+='<path d="M70 280 L940 280" stroke="#eb811b" stroke-width="5"/>'+txt(500,330,'The environment may change throughout the whole interval.',27)
 save('T-04','reasoning-time.svg',s,370)
 
-for direction in ['forward','backward']:
- s=box(20,45,430,80,'guards(aragorn, frodo)')+box(550,45,430,80,'carries(frodo, ring)')+box(240,255,520,80,'protects(aragorn, ring)','#fff0df')
- if direction=='forward':s+=edge('M235 130 L395 245')+edge('M765 130 L605 245')
- else:s+=edge('M395 250 L235 135')+edge('M605 250 L765 135')
- save('T-05',direction+'-chaining.svg',s,365)
+# One relation per sale in the same batch, from The Blue Carbuncle.
+sales = [("oakshott", "breckinridge"), ("breckinridge", "windigate")]
+chains = [(a, b, d) for a, b in sales for c, d in sales if b == c]
+(origin, dealer, customer), = chains
+for direction in ("forward", "backward"):
+    s = box(20, 45, 430, 80, f"sold({origin}, {dealer})")
+    s += box(550, 45, 430, 80, f"sold({dealer}, {customer})")
+    s += box(240, 255, 520, 80, f"two_steps({origin}, {customer})", "#fff0df")
+    if direction == "forward":
+        s += edge("M235 130 L395 245") + edge("M765 130 L605 245")
+    else:
+        s += edge("M395 250 L235 135") + edge("M605 250 L765 135")
+    save("T-05", direction + "-chaining.svg", s, 365)
 
-s=box(35,120,240,80,'Hidden')+box(380,120,240,80,'Worn')+box(725,120,240,80,'Detected','#ffe7de')
-s+=edge('M280 145 L370 145')+edge('M620 175 L715 175',ACCENT)+edge('M380 185 L285 185')
-s+=txt(325,105,'wear',24)+txt(325,230,'remove',24)+txt(680,245,'expose bearer',24)
-s+=txt(500,325,'Counterexample: Hidden → Worn → Detected',29)
-save('T-06','model-checking.svg',s,365)
 
+def successors(pair, atomic=False):
+    """Two robots compete for one doorway. Each step schedules one robot."""
+    for i, robot in enumerate("AB"):
+        state, other = pair[i], pair[1-i]
+        if state == "Outside" and other != "Inside":
+            action, new = ("check + enter", "Inside") if atomic else ("check", "Ready")
+        elif state == "Ready":
+            action, new = "enter", "Inside"
+        elif state == "Inside":
+            action, new = "leave", "Outside"
+        else:
+            continue
+        result = list(pair)
+        result[i] = new
+        yield f"{robot} · {action}", tuple(result)
+
+
+def counterexample(atomic=False):
+    """Breadth-first search returns a shortest violation or exhausts the states."""
+    initial = ("Outside", "Outside")
+    seen = {initial}
+    queue = [[("Start", initial)]]
+    for trace in queue:
+        current = trace[-1][1]
+        if current == ("Inside", "Inside"):
+            return trace
+        for action, target in successors(current, atomic):
+            if target not in seen:
+                queue.append([*trace, (action, target)])
+                seen.add(target)
+    return None
+
+
+trace = counterexample()
+assert len(trace) == 5 and counterexample(atomic=True) is None
+s = txt(40, 112, "A") + txt(40, 201, "B")
+for step, (action, pair) in enumerate(trace):
+    x = 81 + 187*step
+    s += txt(x+74, 37, action, 27)
+    for row, state in enumerate(pair):
+        y = 69 + 89*row
+        fill = {"Outside": "#edf3f4", "Ready": "#fff0df", "Inside": "#c8e4de"}[state]
+        s += box(x, y, 148, 67, state, "#ffd8c5" if step == len(trace)-1 else fill)
+        if step:
+            s += edge(f"M{x-36} {y+34} h29")
+save("T-06", "model-checking.svg", s, 248)

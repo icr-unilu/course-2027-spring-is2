@@ -4,7 +4,7 @@
 
 #show: embodied-theme.with([Logic and Computation], duration: 35)
 
-#import "slide-components.typ": lead, caption, pair, card, code, artwork, commons-photo
+#import "slide-components.typ": lead, caption, pair, card, code, artwork
 #let pic = artwork.with("T-05")
 
 #title-slide()
@@ -13,7 +13,7 @@
 
 == Computational Logic
 
-#lead[Where does logic enter an agent architecture?]
+#lead[Logic as a language for representation, reasoning and computation]
 
 - *Represent computation:* describe a system, state or requirement.
 - *Reason about computation:* justify that a property follows.
@@ -27,8 +27,8 @@ An agent can use rules to choose an action. We can also ask whether those rules 
 #lead[Writing expressions and interpreting them are different activities]
 
 #pair(
-  card([Syntax], [Which expressions are well formed, and which inference steps are allowed?]),
-  card([Semantics], [What do those expressions mean in an interpretation, and when are they true?]),
+  card([Syntax], [The grammar determines which expressions are well formed. A calculus specifies the permitted inference steps.]),
+  card([Semantics], [An interpretation assigns meaning to the symbols and determines the truth of formulae.]),
 )
 
 #v(0.5em)
@@ -36,26 +36,29 @@ A conclusion is *entailed* when it is true in every model of the premises.
 
 == Inference Rules
 
-#lead[Which way does the inference go?]
+#lead[Modus ponens and the converse error]
 
-#grid(columns: (1.45fr, 1fr), gutter: 1.1cm, align: horizon,
+#grid(columns: (1fr, 1fr), gutter: 1.15cm, align: top,
   [
-    $p$ stands for “the One Ring is destroyed”. \
-    $q$ stands for “Sauron is defeated”.
+    *Valid inference*
+    #align(center)[#text(size: 1.35em)[$ frac(p quad p arrow.r q, q) $]]
 
-    #align(center)[#text(size: 1.4em)[$ frac(p quad p arrow.r q, q) $]]
-
-    *Modus ponens* licenses the step to $q$.
-
-    If we knew $q$ and $p arrow.r q$, could we infer $p$?
+    Every interpretation satisfying the premises satisfies the conclusion.
   ],
-  commons-photo("T-05/one-ring", "Replica of the One Ring on a rock",
-    "The_One_Ring_(31626343711).jpg", "Tony Hisgett", height: 6.1cm),
+  [
+    *Affirming the consequent*
+    #align(center)[#text(size: 1.35em)[$ q, quad p arrow.r q quad cancel(models) quad p $]]
+
+    A countermodel sets $p$ to false and $q$ to true. Both premises hold.
+  ],
 )
+
+#v(0.35em)
+This distinction matters when reasoning backwards from an observation to a possible explanation.
 
 == Soundness and Completeness
 
-#lead[How do proofs relate to truth in every model?]
+#lead[Two directions of the correspondence between syntax and semantics]
 
 #grid(columns: (1fr, 1fr), gutter: 1cm, align: top,
   [
@@ -75,7 +78,7 @@ A conclusion is *entailed* when it is true in every model of the premises.
 )
 
 #v(0.5em)
-If a proof exists, will *this search strategy* find it?
+Completeness of the calculus leaves open whether a particular search strategy will find a proof.
 
 = Deduction as Computation
 
@@ -93,19 +96,19 @@ A proof-search strategy turns inference rules into an executable procedure#cite(
 
 == Proof Search (Part I)
 
-#lead[Forward chaining: from known facts towards a conclusion]
+#lead[Forward chaining in _The Adventure of the Blue Carbuncle_]
 
-#pic("forward-chaining", "Two premises jointly entail that Aragorn protects the Ring.", height: 8cm)
+#pic("forward-chaining", "The two recorded sales yield the two-hop relation between Oakshott and Windigate.", height: 8cm)
 
-#caption[Apply a rule to established premises; add the derived conclusion.]
+#caption[Holmes traces a batch of geese through a dealer’s ledger#cite(label("doyle1892blue")). Each fact concerns the same batch. The rule derives a supply relation through one intermediary.]
 
 == Proof Search (Part II)
 
-#lead[Backward chaining: from a goal towards required premises]
+#lead[Backward chaining over the same sales records]
 
-#pic("backward-chaining", "The goal of proving protection generates two subgoals about guarding and carrying.", height: 8cm)
+#pic("backward-chaining", "Working backwards from the two-hop relation requires finding the same intermediary in both sales.", height: 8cm)
 
-#caption[Select a rule for the goal; try to establish each of its premises.]
+#caption[To establish the relation between Oakshott and Windigate, find a single dealer who bought from the former and sold to the latter.]
 
 == Proof Search (Part III)
 
@@ -135,42 +138,40 @@ For a definite rule, $A arrow.l B_1, dots, B_n$, read “to prove $A$, prove the
 
 == Terms and Unification
 
-#lead[Which substitution makes the two terms identical?]
+#lead[Unification computes a substitution shared by every occurrence of a variable]
 
 - Terms include variables, constants and structured expressions.
 - A substitution replaces variables with terms.
 - Unification finds a substitution making two expressions identical.
 
-#code[#raw("guards(X, frodo)  and  guards(aragorn, frodo)\n\nUnifier: X = aragorn", block: true)]
+#code[#raw("sold(X, windigate)  and  sold(breckinridge, windigate)\n\nUnifier: X = breckinridge", block: true)]
 
-#caption[Can the same variable match two different constants in #raw("guards(X, X)") and #raw("guards(aragorn, frodo)")?]
+#caption[#raw("sold(X, X)") cannot unify with #raw("sold(breckinridge, windigate)") because the two constants differ.]
 
 == A Logic Program
 
-#lead[Who protects the One Ring?]
+#lead[Reconstructing a chain of sales]
 
-#code[#raw("guards(aragorn, frodo).\nguards(legolas, frodo).\ncarries(frodo, ring).\n\nprotects(X, Item) :- guards(X, Bearer), carries(Bearer, Item).", block: true)]
+#code[#raw("sold(oakshott, breckinridge).\nsold(breckinridge, windigate).\n\ntwo_steps(X, Z) :- sold(X, Y), sold(Y, Z).", block: true)]
+
+The query #raw("two_steps(X, windigate).") succeeds with #raw("X = oakshott").
 
 #v(0.4em)
-The query #raw("protects(X, ring)") returns #raw("X = aragorn") and #raw("X = legolas").
-
-#caption[A simplified model of the Fellowship: guarding the bearer counts as protecting the item.]
+The shared variable #raw("Y") requires the buyer in the first transaction to be the seller in the second.
 
 == Executing a Query
 
-#lead[Backward reasoning turns one goal into subgoals]
+#lead[Resolution with a shared variable]
 
-#code[#raw("protects(aragorn, ring)\n    => guards(aragorn, Bearer), carries(Bearer, ring)\n    => carries(frodo, ring)     [Bearer = frodo]\n    => empty goal: success", block: true)]
+#code[#raw("two_steps(X, windigate)\n    => sold(X, Y), sold(Y, windigate)\n    => sold(breckinridge, windigate)\n       [X = oakshott, Y = breckinridge]\n    => empty goal", block: true)]
 
-- Unify the selected goal with the head of a rule.
-- Replace it with the instantiated body.
-- Continue until no subgoal remains.
+Unifying the first subgoal binds #raw("Y"). Applying that substitution to the second subgoal leaves a fact already present in the program.
 
-#caption[An informal SLD-resolution trace for the program on the preceding slide.]
+#caption[An SLD-resolution derivation with leftmost selection.]
 
 == Success, Failure and Search
 
-#lead[What do we learn when the interpreter gives no answer?]
+#lead[Operational outcomes of a query]
 
 - *Success:* a derivation completes, possibly yielding variable bindings.
 - *Finite failure:* the search finitely exhausts all alternatives without success.
@@ -188,4 +189,4 @@ If the first candidate fails, backtracking can still produce a different binding
 - Logic programming uses that exploration to compute answers.
 
 #v(0.4em)
-*Which reasoning tasks can be automated, and what can a solver's answer establish?*
+Even when the logical consequences are fixed, different search strategies can have different termination properties.

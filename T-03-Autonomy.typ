@@ -6,7 +6,7 @@
 #show: embodied-theme.with([Autonomy], duration: 90)
 
 // Reusable interaction diagrams are defined in diagrams.typ.
-#import "slide-components.typ": lead, caption, pair, card, code, artwork, commons-photo
+#import "slide-components.typ": lead, caption, pair, card, code, artwork
 #let pic = artwork.with("T-03")
 
 #title-slide()
@@ -15,7 +15,7 @@
 
 == Autonomy and Living Systems
 
-#lead[What does each system have to maintain?]
+#lead[The organisation of a living system depends on its own activity]
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.7cm, align: top,
   card([A cell], [Maintains a boundary and renews its components.]),
@@ -59,7 +59,7 @@ This is the central idea of *autopoiesis*#cite(label("varela1974autopoiesis")).
 
 == Autopoiesis (Part IV)
 
-#lead[Externally specified task or internally sustained organisation?]
+#lead[External specification and internal organisation]
 
 #pair(
   card([Heteronomy], [Organisation or activity is governed from outside: provide an input and demand an output.]),
@@ -182,7 +182,7 @@ Both remain *relative to an environment and its perturbations*#cite(label("rossl
 
 = Meanings of Autonomy
 
-== What Does Autonomy Mean? (Part I)
+== Autonomy as Self-Government
 
 #lead[Self-government is a starting point]
 
@@ -190,14 +190,14 @@ Both remain *relative to an environment and its perturbations*#cite(label("rossl
 - Something is autonomous *with respect to* a source of control or dependence.
 - A useful claim specifies *which decisions*, *whose control*, and *under which conditions*.
 
-== What Does Autonomy Mean? (Part II)
+== Dimensions of Autonomy
 
-#lead[Philosophy distinguishes several questions]
+#lead[Three philosophical senses of autonomy]
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.7cm, align: top,
-  card([Personal], [Can I choose and reconsider my own aims?]),
-  card([Moral], [Can I deliberate on the principles governing my actions?]),
-  card([Political], [Are my decisions respected within a social order?]),
+  card([Personal], [The capacity to choose and revise one’s aims.]),
+  card([Moral], [The capacity to deliberate on the principles of one’s own conduct.]),
+  card([Political], [The recognition of a person’s authority to decide within a social order.]),
 )
 
 #v(0.5em)
@@ -219,7 +219,7 @@ This distinction does not require machine learning: a hand-coded planner can sel
 
 == Human Control (Part I)
 
-#lead[Who chooses the actions?]
+#lead[Direct operation and delegation]
 
 #pair(
   card([Human operated], [The operator chooses actions; the system executes them.]),
@@ -231,7 +231,7 @@ Two categories from the DoD's historical four-level taxonomy#cite(label("dod2011
 
 == Human Control (Part II)
 
-#lead[Who decomposes and supervises the task?]
+#lead[Supervision and task decomposition]
 
 #pair(
   card([Human supervised], [The system conducts activities under high-level permissions and human oversight.]),
@@ -243,7 +243,7 @@ Here, “fully” does not mean self-generated goals or freedom from all constra
 
 == Driving Automation (Part I)
 
-#lead[Who drives, under which conditions, and who takes over?]
+#lead[An automation level applies to a driving feature in use]
 
 - *Dynamic driving task:* the operational and tactical work of driving.
 - *Operational design domain:* the conditions for which a feature is designed.
@@ -266,16 +266,16 @@ The SAE taxonomy distinguishes roles, not just technical sophistication#cite(lab
 )
 
 #v(0.3em)
-*Hands-free does not necessarily mean supervision-free.*
+A feature can control speed and steering while the driver remains responsible for supervision.
 
 == Driving Automation (Part III)
 
-#lead[Levels 3–5: who is needed when conditions change?]
+#lead[Levels 3–5 differ in operating conditions and fallback responsibility]
 
 #table(
   columns: (auto, 1fr, 1fr),
   inset: 10pt, stroke: none,
-  table.header([*Level*], [*Where it operates*], [*Human driving needed?*]),
+  table.header([*Level*], [*Operating conditions*], [*Driver’s role*]),
   [3], [Defined conditions], [Following an alert or evident malfunction],
   [4], [Defined conditions], [Not needed to mitigate risk],
   [5], [All conditions in which humans can drive], [Not needed],
@@ -293,21 +293,25 @@ The SAE taxonomy distinguishes roles, not just technical sophistication#cite(lab
 
 == Driving Automation (Part V)
 
-#lead[Can you infer an automation level from a photograph?]
+#lead[Fallback at the boundary of the operational design domain]
 
-#grid(columns: (1fr, 1.05fr), gutter: 1.2cm, align: horizon,
-  commons-photo("T-03/waymo", "A Waymo vehicle with a roof sensor assembly in San Francisco",
-    "Jaguar_I-Pace_autonomous_vehicle_by_Waymo.jpg", "DestinationFearFan", height: 6.4cm, share-alike: true),
+Consider an automated shuttle approaching the end of the road segment on which its driving feature can operate.
+
+#grid(columns: (1fr, 1fr), gutter: 1.15cm, align: top,
   [
-    Consider a shuttle approaching the edge of its operating domain.
+    *Level 3*
 
-    - Which feature is active?
-    - Who performs the driving task?
-    - Who handles the fallback?
+    A fallback-ready user is expected to respond to a request to intervene and to resume driving when needed.
+  ],
+  [
+    *Level 4*
 
-    The last question distinguishes Level 3 from Level 4#cite(label("sae2026taxonomy")).
+    The system performs the fallback itself. It must be able to reach a minimal risk condition even if nobody takes over.
   ],
 )
+
+#v(0.35em)
+The distinction concerns responsibility for the fallback#cite(label("sae2026taxonomy")).
 
 = Goals and Social Autonomy
 
@@ -325,7 +329,7 @@ Both can produce purposeful behaviour#cite(label("castelfranchi1995autonomy")).
 
 == Autonomous Goals (Part II)
 
-#lead[Who chooses the route? Who chooses the destination?]
+#lead[Autonomy over means and autonomy over ends]
 
 #grid(columns: (1.1fr, 1fr), gutter: 1.15cm, align: top,
   [
@@ -345,7 +349,7 @@ What evidence would justify attributing motivational autonomy to the rover?
 
 == Autonomous Goals (Part III)
 
-#lead[Can an agent decline a request?]
+#lead[Adopting a goal is a decision internal to the agent]
 
 - Incoming information is assessed before it becomes an accepted belief.
 - A proposed goal is adopted, revised or refused against existing aims and constraints.
@@ -385,13 +389,13 @@ Messages can request action; the agent's policy governs its response#cite(label(
 #table(
   columns: (1fr, 1.3fr, 1.9fr), inset: 9pt, stroke: 0.6pt + rgb("#d1dcde"),
   fill: (_, row) => if row == 0 { rgb("#edf3f4") },
-  table.header([*Unit*], [*State*], [*What starts its behaviour?*]),
+  table.header([*Unit*], [*State*], [*Source of control*]),
   [Procedure], [Arguments and working data], [A caller invokes it.],
   [Passive object], [Fields across calls], [A caller invokes one of its methods.],
   [Agent], [Percepts, goals or memory], [Its controller selects an action.],
 )
 
-#caption[Which part of the system decides when to act? Adapted from Odell#cite(label("odell2002objects")).]
+#caption[Control over the initiation of an activity. Adapted from Odell#cite(label("odell2002objects")).]
 
 == Software Agents (Part I)
 
@@ -424,7 +428,7 @@ A dedicated operating-system thread alone does not establish agency#cite(label("
 
 == LLM-Based Agents (Part I)
 
-#lead[A language model is a component, not the whole agent]
+#lead[A language model can contribute to action selection]
 
 - *Model:* proposes outputs or actions from context.
 - *Controller:* decides how to continue, retry or stop.
@@ -456,14 +460,14 @@ Adding tools does not automatically create autonomous control.
 
 == LLM-Based Agents (Part IV)
 
-#lead[What changes after a failed tool call?]
+#lead[The effect of feedback depends on where it is stored]
 
 - New observations can revise the plan or the next action.
 - Updating context or memory is different from updating model weights.
 - Useful autonomy also requires stopping conditions and permission boundaries.
 
 #v(0.5em)
-If we start a new session with the same model and no saved history, will it avoid the same mistake?#cite(label("gulli2025patterns"))
+A new session can reuse a previous correction only if some mechanism preserves it across sessions#cite(label("gulli2025patterns")).
 
 == Coordinating a Team of Agents
 
@@ -471,29 +475,30 @@ If we start a new session with the same model and no saved history, will it avoi
 
 #pic("agent-team", "Three agents find evidence, check it and synthesise an answer through a shared task.", height: 8cm)
 
-#caption[The checker finds a contradiction. Who can request more evidence? Who can decide to stop?]
+#caption[The protocol determines whether the checker can request further evidence or reject a proposed answer.]
 
 = Conclusion
 
 == Comparing Autonomy
 
-#lead[How autonomous is the delivery robot?]
+#lead[Autonomy of a delivery robot]
 
 #table(
   columns: (1fr, 1.4fr),
   inset: 10pt, stroke: none,
-  table.header([*Dimension*], [*Question*]),
-  [Constitutive], [Does it sustain its own organisation?],
-  [Executive / operational], [What can it do without routine intervention?],
-  [Motivational], [Who determines or adopts its goals?],
+  table.header([*Dimension*], [*Criterion*]),
+  [Constitutive], [Maintenance of its own organisation.],
+  [Executive / operational], [Selection of actions within a task.],
+  [Motivational], [Adoption or revision of the goals themselves.],
+
 )
 
 #v(0.3em)
-A robot can choose a route to the charger. What does that tell us about who sets its goals?
+Selecting a route to the charger establishes a degree of executive autonomy. The objective of recharging may still be set by the designer.
 
 == Take-Home Messages
 
-#lead[Which kind of autonomy does the claim concern?]
+#lead[The meaning of autonomy depends on the system under study]
 
 - *Biological autonomy:* sustaining an organisation while exchanging with the environment.
 - *Operational autonomy:* deciding and acting within a task and operating conditions.

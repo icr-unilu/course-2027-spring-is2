@@ -15,11 +15,11 @@
 
 #title-slide()
 
-= Fundamental Questions
+= Intelligence and Behaviour
 
-== What is Intelligence? (Part I)
+== What is Intelligence?
 
-#lead[One word, very different behaviours]
+#lead[The term applies to different levels of organisation]
 
 #grid(columns: (1fr, 1fr), gutter: 1.3cm,
  [*A bacterium*
@@ -40,41 +40,41 @@
  ],
 )
 
-Which cases would you call intelligent? What evidence would change your answer?
+In a colony, the relevant competence may belong to the group even when individual members have very limited capabilities.
 
-== What is Intelligence? (Part II)
+== Operational Criteria for Intelligence
 
-#lead[“Intelligence is in the eye of the observer”]
+#lead[Attributing intelligence depends on the criterion of evaluation]
 
-The label reflects what an observer recognises as a meaningful achievement.
+A navigation test specifies a *task*, an *environment* and a *performance measure*.
 
-- Which *task* matters?
-- What counts as *success*?
-- Under which *conditions*?
-- What *capabilities* do we expect from the system?
+- The task is to reach an exit from an unfamiliar starting point.
+- The environment determines the available observations and actions.
+- Performance can be measured by the excess distance over a shortest feasible route.
 
 #v(0.5em)
 If the test is always the same maze, how would we distinguish navigation from memorisation?
 
-== What is Intelligence? (Part III)
+== Generality of a Competence
 
 #lead[Achieving goals across different environments]
 
 Legg and Hutter connect intelligence with an agent's ability to succeed across a range of environments#cite(label("legg2007universal")).
 
-For this course, ask:
-- What can the system achieve?
-- How does it cope with change, limited information and limited resources?
-- How broadly does its competence transfer?
+A controller can achieve a high score by exploiting a regularity in a single environment.
 
-#v(0.5em)
-Change the maze while keeping the goal fixed. Which part of the competence transfers?
+- Vary the layout while preserving the navigation task.
+- Separate performance on familiar layouts from transfer to new ones.
+- Specify the limits on time, sensing and memory.
+
+#v(0.4em)
+The distribution of test environments affects the interpretation of the resulting score.
 
 = Life and Intelligence
 
 == Life and Intelligence (Part I)
 
-#lead[Which competences precede explicit reasoning?]
+#lead[Regulation and adaptation precede explicit reasoning]
 
 Living organisms face changing conditions and must sustain the processes that keep them alive.
 
@@ -134,17 +134,21 @@ Life and successful regulation existed before nervous systems.
 
 == Bacterial Competence (Part I)
 
-#lead[Useful behaviour without an explicit route or plan]
+#lead[Chemotaxis in _Escherichia coli_]
 
-_Escherichia coli_ alternates swimming runs and tumbles. Chemical sensing biases movement towards favourable conditions#cite(label("berg1972chemotaxis")).
+The bacterium alternates relatively straight *runs* with *tumbles* that change its direction#cite(label("berg1972chemotaxis")).
 
-#illustration("<rect x='20' y='20' width='860' height='140' rx='12' fill='url(#food)'/><path d='M75 125 L155 80 L175 105 L290 130 L370 55 L430 85 L610 65 L800 60' class='edge'/><text x='35' y='210'>Lower attractant</text><text x='650' y='210'>Higher attractant</text><text x='450' y='250' text-anchor='middle' class='small'>Schematic biased random movement; not an experimental trajectory</text>", view-height: 270)
+#v(0.3em)
+- During a run, the bacterium responds to changes in the concentration of an attractant over time.
+- A favourable change tends to prolong the run.
+- Over many runs, this asymmetry produces a net drift up the gradient.
 
-Which regularity would you look for across many trajectories?
+#v(0.3em)
+The mechanism requires a short history of local measurements. It can operate without a spatial map.
 
 == Bacterial Competence (Part II)
 
-#lead[What can a bacterium sense about its neighbours?]
+#lead[Quorum sensing and population density]
 
 #grid(columns: (1.35fr, 1fr), gutter: 1cm, align: horizon,
   [
@@ -152,7 +156,7 @@ Which regularity would you look for across many trajectories?
 
     The local concentration depends on how quickly the signal accumulates and disperses.
 
-    Could two populations of different sizes give the same reading?
+    Equal concentrations can arise from different population sizes if the rates of diffusion differ.
   ],
   [
     #commons-photo("T-02/e-coli", "Scanning electron micrograph of Escherichia coli",
@@ -256,16 +260,15 @@ Remembering or imagining an event can also evoke an emotional response.
 
 == Feelings and Emotions (Part IV)
 
-#lead[How does an emotional response affect a decision?]
+#lead[Emotion, attention and decision making]
 
-Imagine hearing a crash behind you while crossing a street.
+A perceived threat can trigger physiological changes, redirect attention and interrupt an ongoing action.
 
-- Where does your attention shift?
-- Which action do you interrupt?
-- What changes once you recognise the sound?
+#v(0.4em)
+The *feeling* associated with these changes contributes to the evaluation of possible actions. A remembered event can also evoke the response#cite(label("damasio2021feeling")).
 
-#v(0.6em)
-In Damasio’s account, changes in bodily state can influence what we attend to and how we evaluate alternatives#cite(label("damasio2021feeling")).
+#v(0.4em)
+The distinction between an observable response and the experience of that response becomes central to the study of consciousness.
 
 == Perception (Part I)
 
@@ -303,89 +306,78 @@ The nervous system integrates these signals into a percept#cite(label("damasio20
 )
 
 #v(0.6em)
-A crash makes you turn around. Your heart starts racing. Which signals came from the street, and which came from your own body?
+A change in heart rate can be sensed by the organism and can itself result from the organism’s response to a stimulus.
 
-== Mind and Consciousness (Part I)
+== Mind and Mental Images
 
-#lead[Which way is the animal looking?]
+#lead[Mind as a process]
+
+In Damasio’s account, the *mind* consists in the ongoing formation of mental images through perception and recall#cite(label("damasio2021feeling")).
+
+- An image can represent a sound, a bodily state, an object or a relation.
+- Memory allows the organism to evoke contents in the absence of the corresponding stimulus.
+- Combining perceived and recalled contents makes it possible to represent situations beyond the present one.
+
+#v(0.3em)
+The term _image_ extends across sensory modalities and includes non-verbal representations.
+
+== Perspective and Self-Reference
+
+#lead[Perspective provides a frame of reference for mental contents]
 
 #grid(columns: (1fr, 1fr), gutter: 1.1cm, align: top,
   [
-    #align(center, block(width: 11cm, height: 6.05cm, clip: true)[
-      #place(top + left, dy: -2.13cm, image("images/T-02/duck-rabbit.png", width: 11cm, height: 9.34cm,
-        alt: "The bill of a duck seen in profile can also be seen as the ears of a rabbit facing the other way."))
-    ])
-    #caption[#link("https://commons.wikimedia.org/wiki/File:Kaninchen_und_Ente.png")[_Fliegende Blätter_, 1892]. Detail, public domain.]
+    *Spatial perspective*
+
+    The location and orientation of the sense organs help the organism represent an object’s position relative to its own body.
   ],
   [
-    In Damasio's account, the mind continually forms _images_ from perception and memory#cite(label("damasio2021feeling")).
+    *Bodily perspective*
 
-    The term also covers non-visual contents. Try recalling the sound of a familiar voice.
+    Interoceptive signals contribute to feelings that represent the current condition of that same organism.
   ],
 )
-
-#v(0.55em)
-What changes when the beak becomes a pair of ears?
-
-== Mind and Consciousness (Part II)
-
-#lead[Whose experience are we trying to explain?]
-
-#grid(columns: (1fr, 1fr), gutter: 1.4cm, align: top,
-  [
-    *An observer*
-
-    I can record when you turned around, measure your pulse and ask what you heard.
-  ],
-  [
-    *The person in the street*
-
-    You hear the crash behind you and feel your heart racing.
-  ],
-)
-
-#v(0.7em)
-Which observations would support a claim about what the event felt like to you?
-
-== Mind and Consciousness (Part III)
-
-#lead[Which mental contents enter conscious experience?]
-
-In Damasio's account, consciousness involves experiencing mental contents as occurring within one's own living organism.
-
-- There is information about the world and about the body.
-- Those contents are experienced from a personal perspective.
-- The experience carries a sense that it is happening *to me*.
 
 #v(0.6em)
-Much information processing and bodily regulation occurs without becoming part of that experience.
+Damasio relates *self-reference* to this common origin. Both the perception of an object and the feeling it elicits refer to the same organism#cite(label("omicini2025living")).
 
-== Mind and Consciousness (Part IV)
+== Consciousness in Damasio’s Account
 
-#lead[Body, world and memory contribute to experience]
+#lead[The relation between mental contents and their subject]
+
+Damasio distinguishes the production of mental images from the experience of those images as *one’s own*#cite(label("damasio2021feeling")).
+
+- Perception and memory supply information about objects, events and their relations.
+- Feelings supply information about the living organism in which these processes occur.
+
+#v(0.35em)
+In this account, consciousness arises when the organism experiences mental contents from its own perspective.
+
+== The Organism as a Frame of Reference
+
+#lead[Integration of bodily signals, perception and memory]
 
 #illustration("<rect x='20' y='20' width='220' height='70' rx='10' class='box'/><text x='130' y='63' text-anchor='middle'>Body conditions</text><rect x='340' y='20' width='220' height='70' rx='10' class='box'/><text x='450' y='50' text-anchor='middle'>World</text><text x='450' y='80' text-anchor='middle'>perception</text><rect x='660' y='20' width='220' height='70' rx='10' class='box'/><text x='770' y='63' text-anchor='middle'>Memory</text><path d='M130 95 L360 175' class='edge'/><path d='M450 95 V170' class='edge'/><path d='M770 95 L540 175' class='edge'/><rect x='280' y='180' width='340' height='80' rx='12' class='box'/><text x='450' y='213' text-anchor='middle'>Experienced</text><text x='450' y='246' text-anchor='middle'>mental contents</text><text x='450' y='310' text-anchor='middle' class='small'>From the perspective of this living organism</text>", view-height: 325, width: 65%)
 
-A remembered sound can change how we interpret the same noise. Where does that prior experience enter this model?#cite(label("damasio2021feeling"))
+The organism supplies the point of reference that relates these mental contents to one another#cite(label("damasio2021feeling")).
 
-== Mind and Consciousness (Part V)
+== Consciousness and Reportability
 
-#lead[What evidence could distinguish theories of consciousness?]
+#lead[Which observations distinguish competing accounts of consciousness?]
 
-Accounts of consciousness differ in their proposed mechanisms and in the evidence they seek to explain#cite(label("seth2022theories")).
+A theory of consciousness relates a proposed mechanism to the conditions under which experience occurs#cite(label("seth2022theories")).
 
-- What makes information consciously experienced?
-- How do bodily conditions and mental contents contribute?
-- Which observations could distinguish competing explanations?
+#v(0.35em)
+A verbal report gives an experimenter access to what a subject can communicate. Producing the report also involves attention, memory and language.
 
-#v(0.7em)
-For artificial systems, producing a convincing report of experience and establishing that experience exists remain different questions.
+#v(0.35em)
+In artificial systems, generating a first-person description is an observable capability. Attributing subjective experience requires a separate argument.
 
 = Artificial Intelligence
 
 == Artificial Intelligence (Part I)
 
-#lead[Human behaviour, human thought, or effective action?]
+#lead[Models of thought and models of behaviour]
 
 Russell and Norvig distinguish several approaches to artificial intelligence (AI)#cite(label("russell2021aima")).
 
@@ -409,17 +401,17 @@ Turing's imitation game replaces an abstract question about thinking with a test
 - Judge behaviour through that interface.
 
 #v(0.6em)
-A successful test demonstrates performance under its conditions; it does not identify the internal mechanism.
+Performance in a conversational test leaves the internal mechanism underdetermined.
 
 == Artificial Intelligence (Part III)
 
 #lead[Three distinct dimensions of a system]
 
 #table(columns: (1fr, 2.6fr), inset: 9pt, stroke: 0.4pt + rgb("d8dfe1"),
- [*Dimension*], [*Question*],
- [Intelligence], [What can the system achieve, and under which conditions?],
- [Autonomy], [Which decisions and actions does it control?],
- [Consciousness], [Does it have subjective experience? How could we establish that?],
+ [*Dimension*], [*Object of study*],
+ [Intelligence], [Competence across tasks and environments.],
+ [Autonomy], [Control over goals, decisions and actions.],
+ [Consciousness], [Subjective experience and its possible physical basis.],
 )
 
 #v(0.7em)
@@ -431,7 +423,7 @@ Fluent language, effective action and extensive autonomy do not by themselves se
 
 #lead[From individual minds to collective capabilities]
 
-How could we compare entire civilisations, rather than individual agents?
+The unit of analysis can also be a civilisation and its technology.
 
 Kardashev proposed a classification by the *power a civilisation can harness*#cite(label("kardashev1964transmission")).
 
@@ -449,30 +441,6 @@ Kardashev proposed a classification by the *power a civilisation can harness*#ci
 
 == The Kardashev Scale (Part II)
 
-#lead[Type I — planetary capabilities]
-
-#grid(
-  columns: (0.9fr, 1.2fr),
-  gutter: 0.8cm,
-  [
-    Harnessing power on the scale available to a planet.
-
-    *Earthbound engineering — Metropolis (1927)*
-
-    Giant machines, dense urban infrastructure and multi-level transport.
-
-    #text(size: 0.85em)[A visual analogy for terrestrial technological capacity; the film does not establish a Type I power budget.]
-  ],
-  [
-    #image("images/T-02/metropolis-city.jpg", width: 100%, height: 8cm, fit: "contain")
-    #align(center)[#text(size: 0.6em)[#link("https://commons.wikimedia.org/wiki/File:Set_photograph_from_“Metropolis”_(1927).jpg")[Metropolis — futuristic city]
-
-Horst von Harbou · Wikimedia Commons · Public domain.]]
-  ],
-)
-
-== The Kardashev Scale (Part III)
-
 #lead[Type II — stellar capabilities]
 
 #grid(
@@ -481,9 +449,9 @@ Horst von Harbou · Wikimedia Commons · Public domain.]]
   [
     Harnessing power comparable to the output of a star.
 
-    *The Dyson sphere — Star Trek: TNG, “Relics” (1992)*
+    *Dyson's proposal*
 
-    The episode imagines a shell surrounding a star.
+    A large population of artificial collectors around a star would alter the spectrum of the radiation visible to a distant observer.
 
     #text(size: 0.85em)[A Dyson swarm of orbiting collectors illustrates the energy-harvesting idea without requiring a solid shell#cite(label("dyson1960infrared")).]
   ],
@@ -495,40 +463,17 @@ Archibald Tuttle · Wikimedia Commons · #link("https://creativecommons.org/lice
   ],
 )
 
-== The Kardashev Scale (Part IV)
+== The Kardashev Scale (Part III)
 
-#lead[Type III — galactic capabilities]
-
-#grid(
-  columns: (0.9fr, 1.2fr),
-  gutter: 0.8cm,
-  [
-    Harnessing power comparable to the combined output of a galaxy's stars.
-
-    *The Galactic Empire — Star Wars*
-
-    Imperial Star Destroyers make its capacity for interstellar engineering and transport visible.
-
-    #text(size: 0.85em)[Galactic reach is not enough: its depiction does not establish a Type III energy budget.]
-  ],
-  [
-    #align(center)[#image("images/T-02/imperial-star-destroyer.png", width: 60%, alt: "An Imperial Star Destroyer seen from below")]
-    #align(center)[#text(size: 0.6em)[#link("https://en.wikipedia.org/wiki/File:ImperialstarDestroyer480ppx.png")[Imperial Star Destroyers — The Empire Strikes Back]
-
-© Lucasfilm / 20th Century Fox · Wikipedia.]]
-  ],
-)
-
-== The Kardashev Scale (Part V)
-
-#lead[More power: more intelligence?]
+#lead[Limits of power as an indicator of intelligence]
 
 The scale captures *one observable dimension* of a civilisation's capabilities.
 
-It does not directly measure:
-- learning, reasoning or creativity;
-- how efficiently resources are used;
-- cooperation, well-being or wise decisions.
+Several properties remain outside its scope.
+
+- Learning, reasoning and creativity
+- Efficiency in the use of resources
+- Cooperation and collective well-being
 
 A civilisation could improve by using energy *better*, without using *more*#cite(label("ivanov2020classification")).
 
@@ -545,7 +490,7 @@ Paraphrasing the first three laws#cite(label("cipolla2021stupidity")):
 + Stupidity harms others while the actor gains nothing or also loses.
 
 #v(0.7em)
-A deliberately provocative essay about consequences, not a psychometric theory of intelligence.
+Cipolla classifies actions by their consequences. The essay offers no psychometric measure of individual intelligence.
 
 == The Basic Laws of Human Stupidity (Part II)
 
@@ -559,23 +504,23 @@ Paraphrasing the remaining laws#cite(label("cipolla2021stupidity")):
 )
 
 #v(0.8em)
-Cipolla classifies actions by their consequences. Where would a technically flawless but harmful decision fall?
+The classification uses two quantities, the consequences for the actor and the consequences for others.
 
 == The Basic Laws of Human Stupidity (Part III)
 
 #lead[Evaluate consequences for the actor and for others]#cite(label("cipolla2021stupidity"))
 
-#illustration("<rect x='100' y='40' width='350' height='190' fill='#e6eff2'/><rect x='450' y='40' width='350' height='190' fill='#e1f1e8'/><rect x='100' y='230' width='350' height='190' fill='#f6e6e3'/><rect x='450' y='230' width='350' height='190' fill='#fff0d8'/><path d='M75 230 H835' class='edge'/><path d='M450 445 V15' class='edge'/><text x='275' y='120' text-anchor='middle' class='big'>Helpless</text><text x='275' y='160' text-anchor='middle'>Self − / Others +</text><text x='625' y='120' text-anchor='middle' class='big'>Intelligent</text><text x='625' y='160' text-anchor='middle'>Self + / Others +</text><text x='275' y='310' text-anchor='middle' class='big'>Stupid</text><text x='275' y='350' text-anchor='middle'>Self − / Others −</text><text x='625' y='310' text-anchor='middle' class='big'>Bandit</text><text x='625' y='350' text-anchor='middle'>Self + / Others −</text><text x='830' y='265' text-anchor='end' class='small'>Effect on the actor →</text><text x='460' y='30' class='small'>Effect on others ↑</text><text x='450' y='485' text-anchor='middle' class='small'>Gains and losses; zero-payoff boundary cases lie on the axes.</text>", view-height: 500, width: 55%)
+#illustration("<rect x='100' y='40' width='350' height='190' fill='#e6eff2'/><rect x='450' y='40' width='350' height='190' fill='#e1f1e8'/><rect x='100' y='230' width='350' height='190' fill='#f6e6e3'/><rect x='450' y='230' width='350' height='190' fill='#fff0d8'/><path d='M75 230 H835' class='edge'/><path d='M450 445 V15' class='edge'/><text x='275' y='120' text-anchor='middle' class='big'>Helpless</text><text x='275' y='160' text-anchor='middle'>Self − / Others +</text><text x='625' y='120' text-anchor='middle' class='big'>Intelligent</text><text x='625' y='160' text-anchor='middle'>Self + / Others +</text><text x='275' y='310' text-anchor='middle' class='big'>Stupid</text><text x='275' y='350' text-anchor='middle'>Self − / Others −</text><text x='625' y='310' text-anchor='middle' class='big'>Bandit</text><text x='625' y='350' text-anchor='middle'>Self + / Others −</text><text x='830' y='265' text-anchor='end' class='small'>Effect on the actor →</text><text x='460' y='30' class='small'>Effect on others ↑</text><text x='450' y='485' text-anchor='middle' class='small'>Zero-payoff cases lie on the axes.</text>", view-height: 500, width: 55%)
 
 == The Basic Laws of Human Stupidity (Part IV)
 
-#lead[Whose success are we measuring?]
+#lead[Individual and collective costs of route selection]
 
-Imagine a navigation system that saves its users time by diverting traffic through residential streets.
+A navigation service diverts traffic through residential streets.
 
-- Who gains, and who bears the costs?
-- What changes when everyone uses the same strategy?
-- Which time horizon and system boundary matter?
+- Drivers may initially reduce their journey time.
+- Residents bear the additional noise and congestion.
+- Widespread adoption changes the travel times on which the recommendation was based.
 
 #v(0.7em)
 A system can optimise its local objective while producing undesirable collective consequences.
@@ -597,7 +542,7 @@ Fast processing can be highly competent; deliberate reasoning can also be mistak
 
 == Thinking, Fast, Slow and Artificial (Part II)
 
-#lead[Who checks the advice?]
+#lead[External advice and the evaluation of evidence]
 
 Shaw and Nave propose a *System 3*: artificial cognition consulted outside the human brain#cite(label("shaw2026thinking")).
 
@@ -628,7 +573,7 @@ To measure reliance, compare the same decision with correct advice, misleading a
 )
 
 #v(0.6em)
-An assistant recommends a faster route. What evidence would make you reject it?
+An estimate of cognitive surrender requires cases in which the advice is wrong and the participant could detect the error.
 
 = Conclusion
 
@@ -638,17 +583,15 @@ An assistant recommends a faster route. What evidence would make you reject it?
 
 - An organism can regulate its activity before it can reason explicitly.
 - Perception integrates signals about the world and the body.
-- Feelings put bodily changes into experience. Whose experience are we trying to explain?
+- In Damasio’s account, feelings connect mental contents to the state of the organism.
 
 == Intelligence Beyond Explicit Reasoning (Part II)
 
-#lead[Which capabilities does the delivery robot need?]
+#lead[Implications for artificial systems]
 
-It must reach the destination, avoid obstacles and cope with a blocked passage.
-
-- Which behaviours could arise from feedback alone?
-- When would an internal model help?
-- How would we test whether the robot can adapt to a new building?
+- A feedback controller can regulate a variable without representing a goal explicitly.
+- A planner can reason about alternative courses of action by representing their consequences.
+- Generalisation concerns performance outside the conditions used for development.
 
 #v(0.55em)
-Who decides whether to abandon the delivery? That is a question about *autonomy*.
+A further distinction concerns *autonomy*. An agent may select the means of achieving a goal supplied by another agent.
