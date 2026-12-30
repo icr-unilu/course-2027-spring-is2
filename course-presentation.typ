@@ -1,107 +1,20 @@
-#import "@preview/touying:0.7.4": *
-#import themes.metropolis: *
-#import "utils.typ": *
+#import "@preview/touying:0.7.4": themes
+#import themes.metropolis: title-slide
+#import "themes/embodied.typ": embodied-theme, teaching-team
+#import "themes/timetable.typ": timetable, first-weeks, second-weeks
 #import "slide-components.typ": lead, caption
-#import "@preview/fontawesome:0.6.0": *
 
-// Course introduction, approximately 30 minutes within the first 90-minute lecture.
-// Timetable, rooms and project deadlines will be announced on Moodle.
-#let pdfpc-config = pdfpc.config(
-  duration-minutes: 30,
-  last-minutes: 5,
-  note-font-size: 12,
-  disable-markdown: false,
-)
-
-#show: metropolis-theme.with(
-  aspect-ratio: "16-9",
-  footer: self => self.info.institution,
-  config-common(preamble: pdfpc-config),
-  config-info(
-    title: [Intelligent Systems 2],
-    subtitle: [Course presentation],
-    author: author_list(
-      (
-        (first_author("Matteo Magnini"), "matteo.magnini@uni.lu"),
-        ("Souvick Das", "souvick.das@uni.lu"),
-      ),
-      logo: "images/logo_unilu_fr.svg",
-      width: 20%,
-    ),
-    date: [Summer Semester 2026/2027],
-    institution: [University of Luxembourg],
-    logo: context {
-      if utils.slide-counter.get().first() > 1 {
-        align(right, image("images/logo_unilu_short.svg", height: 1cm))
-      }
-    },
-  ),
-)
-
-#set text(font: "Fira Sans", weight: "light", size: 20pt)
-#set par(leading: 0.65em)
-#show footnote.entry: set text(size: 0.7em)
-
-
+#show: embodied-theme.with([Course presentation], duration: 30)
 #title-slide()
 
 = About the course
 
-== Teachers
+== Teaching team
 
-#grid(
-  columns: 2,
-  gutter: 1.5cm,
+#teaching-team
 
-  [
-    #box(
-      inset: (x: 0.8em, y: 0.8em),
-      radius: 0.6em,
-      height: 6cm,
-      [
-        #align(center)[
-          #image("images/matteo_magnini.jpeg", height: 100%)
-
-          #v(0.6em)
-          // Stile simile al first_author sulla title slide
-          #first_author("Matteo Magnini")
-
-          #v(0.3em)
-          Postdoctoral Researcher
-
-          #v(0.2em)
-          #fa-icon("github")
-          matteomagnini.github.io
-        ]
-      ],
-    )
-  ],
-
-  [
-    #box(
-      inset: (x: 0.8em, y: 0.8em),
-      radius: 0.6em,
-      height: 6cm,
-      [
-        //Remove the vertical space below if the link is on one line.
-        //#v(1.2em)
-        #align(center)[
-          #image("images/souvick_das.jpeg", height: 100%)
-
-          #v(0.6em)
-          Souvick Das
-
-          #v(0.3em)
-          Postdoctoral Researcher
-
-          #v(0.2em)
-          #fa-icon("user-graduate")
-          www.uni.lu/fstm-en/people/souvick-das
-        ]
-      ],
-    )
-  ],
-)
+#v(0.85em)
+#align(center)[The two teaching assistants share the practical sessions.]
 
 == A New Edition of IS2
 
@@ -120,40 +33,70 @@
 ]
 #align(center)[…and by imperial decree, every simulation shall record its seed.]
 
-== Time schedule
+== Weekly schedule
 
-#lead[A lecture and a practical session most weeks]
+#lead[14 lectures and 14 labs · 42 contact hours · 4 ECTS]
 
-- *Theory* with Matteo Magnini and *practice* with Souvick Das. Each component has 14 sessions of 90 minutes.
-- *Workload:* 21 contact hours per teacher, 42 overall, for 4 ECTS.
-- *Moodle* will carry the timetable, rooms and any changes to the weekly pattern.
+#grid(columns: (1fr, 1fr), align: top, gutter: 1.2cm,
+  [
+    *Lectures* (21 hours)
+
+    Thursdays, 10:15–11:45
+
+    *Thu 18 February*, 08:30–10:00 \
+    *Fri 7 May*, 10:15–11:45 (Ascension week)
+  ],
+  [
+    *Labs* (21 hours)
+
+    Wednesdays, 08:30–10:00
+
+    *Fri 19 February*, 10:15–11:45 (first lab)
+  ],
+)
+
+#v(0.6em)
+Rooms vary. Check the weekly timetable and Moodle for changes.
+
+== Timetable · February to early April 2027
+
+#timetable(first-weeks)
+
+#v(0.45em)
+#caption[No classes during the #link("https://www.uni.lu/wp-content/uploads/sites/9/2026/03/25150505/Calendrier-academique_2026-2027_v20260325.pdf")[Easter break] (27 March to 4 April). We resume with the lab on 7 April.]
+
+== Timetable · April and May 2027
+
+#timetable(second-weeks)
+
+#v(0.45em)
+#caption[ACME timetable · All rooms are in the Maison du Savoir (MSA). The written exam is on Tuesday 15 June, 10:00–12:00, in MSA 3.520.]
 
 == Where to find the material
 
-#lead[Use Moodle for deadlines and GitHub for the material]
+#lead[Where should I look first?]
 
-- *Moodle: official channel* \
-  Timetable, rooms, announcements, exercise instructions and assessment submissions. The course link will be announced.
+- *Moodle* for announcements, deadlines, assessment submissions and changes to the timetable.
 
-- *GitHub page* \
-  Course overview and presentation: \
-  #link("https://icr-unilu.github.io/course-2027-spring-is2")[icr-unilu.github.io/course-2027-spring-is2]
+- #link("https://icr-unilu.github.io/course-2027-spring-is2")[*Course website*] for the overview and teaching plan.
 
-- *GitHub releases: PDF slides* \
-  Published slide decks are available in the latest release: \
-  #link("https://github.com/icr-unilu/course-2027-spring-is2/releases/latest")[github.com/icr-unilu/course-2027-spring-is2/releases/latest]
+- #link("https://github.com/icr-unilu/course-2027-spring-is2/releases/latest")[*Lecture slides*] for the latest PDF release.
+
+- #link("https://github.com/icr-unilu/lab-2027-spring-is2")[*Lab repository*] for ARGoS3 setup instructions and experiments.
 
 == Assessment
 
-#grid(columns: (1fr, 1fr), gutter: 1.4cm,
+#grid(columns: (1fr, 1fr), align: top, gutter: 1.4cm,
   [
     #lead[50% · Written examination]
 
     Individual, *closed book*. \
     Bring only a _pen and calculator_.
 
-    Questions cover both theory and practice.
-    The exam is designed to be completed in _90 minutes_.
+    *Tuesday 15 June 2027* \
+    10:00–12:00, MSA 3.520
+
+    The questions cover theory and practice. We expect them to take about _90 minutes_ within the booked slot.
 
     We assess correctness, completeness and clear reasoning.
   ],
@@ -170,7 +113,7 @@
 
 == Repeating students
 
-#grid(columns: (1fr, 1fr), gutter: 1.4cm,
+#grid(columns: (1fr, 1fr), align: top, gutter: 1.4cm,
   [
     #lead[2026/2027 · The reformed course]
 
@@ -195,22 +138,17 @@
 
 == Use of generative artificial intelligence
 
-#lead[Transparent assistance with human intellectual responsibility]
+#lead[Which decisions can you defend?]
 
-- Include a *mandatory disclosure*: tools, purposes, and affected material.
-- Retain control over specifications, design choices, verification and conclusions.
-  - _No autopilot nor cognitive surrender!_
-- Generate code-derived artefacts from _reproducible sources_.
-- _Verify references_ against the original publications.
+- Include a *GenAI disclosure* in your report, even if you used no tools.
+- Explain your design choices and how you tested them.
+- Regenerate plots from the submitted data and code.
+- Check every reference against the original publication.
 
-#v(0.5em)
-The separate *GenAI use policy* deck provides detailed rules, examples and a disclosure template.
-Here you can find more about it:\
-- #fa-icon("file-pdf") #link("https://icr-unilu.github.io/course-2027-spring-is2/releases/latest/download/genai-use-policy.pdf")[genai-use-policy.pdf].
-
+#v(0.45em)
+The #link("https://github.com/icr-unilu/course-2027-spring-is2/releases/latest/download/genai-use-policy.pdf")[*GenAI use policy*] includes examples and a disclosure template.
 
 == Course overview
-
 
 #{
   set text(size: 16pt)
@@ -241,10 +179,7 @@ Here you can find more about it:\
     [
       _Foundations_
 
-      Random and pseudorandom numbers, seeds
-      and reproducibility. Continuous integration
-      and delivery (CI/CD). Experimental design
-      and statistical tests.
+      Randomness, seeds and reproducibility across platforms. Lamport clocks, Raft and Byzantine faults.
     ],
 
     [
@@ -257,33 +192,26 @@ Here you can find more about it:\
     [
       _Simulation_
 
-      Robot controllers in ARGoS 3.
-      Obstacle avoidance, phototaxis and
-      path following. Individual and collective
-      behaviour under different conditions.
+      A\* search. Robot control in ARGoS3.
+      Obstacle avoidance, phototaxis, path following and robot learning.
     ],
 
     [
       _Advanced topics_
 
-      Generative artificial intelligence,
-      complex systems science, neuro-symbolic
-      systems and explainability.
+      Emergence, complex networks, generative models and LLM services.
     ],
     [
       _Advanced topics_
 
-      Large language models as tools.
-      Integration with symbolic reasoning,
-      output validation and execution traces.
-      Experimental evaluation of intelligent systems.
+      Collective behaviour in simulation. Calling an LLM service, checking its output and replaying a trace.
     ],
   )
 }
 
-== Table of contents
+== How the 16 decks fit into 14 lectures
 
-#lead[Where each block starts]
+#lead[Two lectures each cover a pair of shorter decks]
 
 - *Foundations · T-01 to T-06.* Systems, intelligence and autonomy lead into reasoning agents. Logic and automated reasoning share one session (35 + 55 min).
 - *Embodied systems · T-07 to T-12.* Follow the Belval robot from sensing and planning to learning and swarm coordination.

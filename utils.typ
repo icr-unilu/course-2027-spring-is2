@@ -15,22 +15,18 @@
   strong(name)
 }
 
-/// #author_list
-///
-/// - authors (list of tuples): a list of tuples containing names and emails
-/// -> (block): a block containing the authors' information
-#let author_list(authors, logo: none, width: 35%) = block[
-  #table(
-    inset: (0em, 0em), column-gutter: 1em, row-gutter: 0.75em, stroke: none, columns: (auto, 4fr), align: (left, left),
-    ..authors.map((record) => (record.at(0), mail(record.at(1)))).flatten()
-  )
-  #if logo != none {
-    place(right)[
-      #figure(image(logo, width: width))
-    ]
-  }
-  #v(1em)
-]
+/// Each row contains a name, an email address and a teaching role.
+#let author_list(authors, logo: none, width: 35%) = grid(
+  columns: (1fr, width), gutter: 1em, align: left + horizon,
+  table(
+    inset: 0pt, column-gutter: 1em, row-gutter: 0.75em, stroke: none,
+    columns: (auto, auto, auto),
+    ..authors.map(((name, email, role)) => (
+      name, link("mailto:" + email, mail(email)), text(fill: rgb("#53666a"), role),
+    )).flatten(),
+  ),
+  if logo != none { image(logo, width: 100%, alt: "Université du Luxembourg") },
+)
 
 /// #bold
 ///
