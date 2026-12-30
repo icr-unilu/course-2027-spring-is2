@@ -7,6 +7,8 @@
 
 #show: embodied-theme.with([Swarm Robotics])
 
+#let swarm = json("data/examples.json").swarm
+
 #title-slide()
 
 = From One Robot to a Group
@@ -15,7 +17,7 @@
 
 #belval-map(height: 6.6cm, door: "open")
 
-#caption[All twelve robots choose the cheaper route through B. Can sending some of them through D shorten the last delivery?]
+#caption[Each robot minimises its own travel cost. At B, the shared doorway limits the number of robots that can pass per minute.]
 
 == Coordination Through Local Interactions
 
@@ -23,9 +25,9 @@
 
 #caption[Other robots are part of each robot's environment. Their actions can change what it senses and what it can do next.]
 
-== What Makes It Swarm Robotics?
+== Swarm Robotics
 
-#lead[Where does the coordination come from?]
+#lead[Collective behaviour emerges from local interactions]
 
 #grid(columns: (1.1fr, 1fr), gutter: 1.1cm, align: horizon,
   commons-photo("T-12/kilobots", "A researcher setting up a group of Kilobots on a tabletop",
@@ -33,11 +35,11 @@
   [
     Each Kilobot acts locally. Interactions can produce a pattern across the group#cite(label("brambilla2013swarm"))#cite(label("roli2019swarm")).
 
-    How would you test *scalability*? What could you remove to test *robustness*?
+    *Scalability* concerns the effect of group size on performance. *Robustness* concerns the effect of disturbances and individual failures.
   ],
 )
 
-== Why Add More Robots?
+== Group Size and Performance
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.55cm, align: top,
   card([Parallel work], [Multiple robots can retrieve different objects at the same time.]),
@@ -46,7 +48,7 @@
 )
 
 #v(0.5em)
-Four robots deliver 8 parcels per minute. Eight deliver 12. What happened to throughput per robot?
+If four robots deliver 8 parcels per minute and eight deliver 12, total throughput rises by #swarm.increase. Throughput per robot falls from #swarm.before to #swarm.after parcels per minute.
 
 = Stigmergy and Self-Organisation
 
@@ -58,27 +60,25 @@ Four robots deliver 8 parcels per minute. Eight deliver 12. What happened to thr
 )
 
 #v(0.5em)
-If the robots never meet, can the first still influence the second?
+A persistent mark allows two robots to coordinate even when they visit the same location at different times.
 
 == Ant Foraging: The Double Bridge
 
-#grid(columns: (1fr, 1.45fr), gutter: 18pt, align: horizon,
+#lead[Two routes connect the nest to a food source]
+
+#grid(columns: (1fr, 1.12fr), gutter: 1.0cm, align: horizon,
+  commons-photo("T-12/ant-trail", "A column of ants following a common trail across the ground",
+    "Ants_walking_in_line_back_to_their_nest.jpg", "Jidapa Promdech", height: 5.85cm, share-alike: true),
   [
-    #image("images/T-12/argentine-ant.jpg", width: 100%)
-    #v(0.3em)
-    #caption[
-      Argentine ant. #link("https://commons.wikimedia.org/wiki/File:Argentine_Ant_(Linepithema_Humile).jpeg")[Exilpatriot],
-      #link("https://creativecommons.org/licenses/by-sa/4.0/")[CC BY-SA 4.0]. Resized.
-    ]
-  ],
-  [
-    #lead[Which branch gets reinforced first?]
-    #double-bridge(height: 4.7cm)
-    #caption[Two branches connect nest and food. The lengths are schematic#cite(label("goss1989shortcuts")).]
+    #double-bridge(height: 5.5cm)
+    #caption[One module of the double bridge. Lengths are measured between the two junctions.]
   ],
 )
 
-== How One Trail Becomes Stronger
+#v(0.35em)
+Goss et al. varied the ratio of branch lengths and counted the crossings on each branch. The diagram shows the 2:1 condition#cite(label("goss1989shortcuts")).
+
+== Positive Feedback in Trail Formation
 
 #lead[The first ants to return can change the next ants’ choice]
 
@@ -99,13 +99,13 @@ Early variation gets amplified. With equal branches, an initial fluctuation can 
 )
 
 #v(0.4em)
-#lead[What happens when a well-marked corridor becomes blocked?]
+A persistent marker can keep attracting robots to a corridor after it closes. Decay limits how long the obsolete information affects routing.
 
 = Division of Labour
 
-== How Could the Queue Recruit More Robots?
+== Task Allocation by Response Thresholds
 
-#lead[How many idle robots will start working?]#cite(label("bonabeau1998thresholds"))
+#lead[Recruitment depends on the task stimulus and individual thresholds]#cite(label("bonabeau1998thresholds"))
 
 - In response-threshold models of insect colonies, a task has an associated stimulus.
 - An individual with a lower threshold is more likely to respond at the same stimulus level.
@@ -115,11 +115,17 @@ Early variation gets amplified. With equal branches, an initial fluctuation can 
 
 #align(center)[$ P("start" | s, theta_i) = s^2 / (s^2 + theta_i^2) $]
 
-- $s >= 0$ is the task stimulus and $theta_i > 0$ is robot $i$'s threshold.
-- At $s=theta_i$, an idle robot starts with probability $1/2$ per decision.
-- For $s=2$, thresholds $1$ and $4$ give start probabilities $0.8$ and $0.2$.
+#grid(columns: (1.3fr, 1fr), gutter: 0.95cm, align: horizon,
+  image("images/T-12/response-threshold.svg", width: 100%,
+    alt: "At stimulus 2 the probability of starting is 0.8 for threshold 1 and 0.2 for threshold 4."),
+  [
+    For a stimulus $s >= 0$, robot $i$ starts working with probability $1/2$ when $s = theta_i > 0$.
 
-#caption[Fixed response-threshold model with exponent two#cite(label("bonabeau1998thresholds")).]
+    At $s = 2$, the two robots respond with probabilities $#swarm.low$ and $#swarm.high$ respectively.
+  ],
+)
+
+#caption[Fixed response thresholds with exponent two#cite(label("bonabeau1998thresholds")).]
 
 == Case Study: Distributed Object Retrieval
 
@@ -148,9 +154,9 @@ Labella and colleagues tested the controller with physical robots and in simulat
 #v(0.5em)
 Robots with different local histories can spend different amounts of time searching#cite(label("labella2006division")).
 
-== What Did the Experiment Measure?
+== Evaluating Adaptive Task Allocation
 
-#lead[Does adapting the departure probability improve retrieval?]
+#lead[Performance and efficiency measure different effects of adaptation]
 
 - Compare adaptive departure probabilities with a control group using a fixed probability.
 - Use matched scenarios for where and when objects appear.
@@ -181,7 +187,7 @@ Changing the physical capabilities changes which robots can take over each task#
 
 == From Local Rules to Evidence
 
-#lead[If one route dominates, did the robots actually need trail sensing?]
+#lead[A collective pattern can have several explanations]
 
 - Specify what each robot senses, what it can do and what information it can share.
 - Identify the collective outcome and the feedback that could produce it.

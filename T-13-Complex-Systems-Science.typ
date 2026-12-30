@@ -12,6 +12,8 @@
 // Use the remaining slides when this deck has a full 90-minute meeting.
 #let plot = artwork.with("T-13")
 
+#let dynamics = json("data/examples.json").dynamics
+
 #title-slide()
 
 = Emergence and Self-Organisation
@@ -20,15 +22,15 @@
 
 #belval-map(door: "open", height: 6.1cm)
 
-#caption[In Swarm Robotics, the robots chose their own routes. Can those choices make a queue form at B even when every robot follows its controller correctly?]
+#caption[The choice of route is an individual decision. The length of the queue at B is a property of the fleet and its environment.]
 
-== Why Does One Trail Dominate?
+== Collective Path Selection
 
-#lead[If the two branches were equally long, would traffic split evenly?]
+#lead[Route length affects the timing of reinforcement]
 
 #double-bridge(height: 5.2cm)
 
-#caption[Compare how often each branch is chosen over time#cite(label("goss1989shortcuts")).]
+#caption[At constant speed, the shorter branch takes half as long to traverse. Ants returning along it can reinforce the trail sooner#cite(label("goss1989shortcuts")).]
 
 == Micro and Macro
 
@@ -64,9 +66,9 @@ No individual rule mentions a queue. To explain how one *emerges*, compare the a
 #v(0.5em)
 On symmetric branches, early fluctuations can be amplified. Compare independent runs before drawing a conclusion.
 
-== What Can One Photograph Explain?
+== Inferring Local Interactions from a Flock
 
-#lead[Can the outline of a flock tell us which birds influence each other?]
+#lead[Different neighbourhood rules can produce similar flock shapes]
 
 #grid(columns: (1.1fr, 1fr), gutter: 15pt, align: horizon,
   [
@@ -74,7 +76,7 @@ On symmetric branches, early fluctuations can be amplified. Compare independent 
     #caption[Starlings in Denmark. #link("https://commons.wikimedia.org/wiki/File:Sort_sol_pdfnet.jpg")[Tommy Hansen / PDFnet], public domain.]
   ],
   [
-    Suppose each bird responds to its six nearest neighbours. What alternative rule might produce a similar silhouette?
+    A metric rule selects birds within a given distance. A topological rule selects a fixed number of nearest neighbours.
 
     #v(0.45em)
     Track individual positions as the flock spreads. Compare a fixed interaction radius with a fixed number of neighbours#cite(label("ballerini2008flock")).
@@ -93,68 +95,65 @@ On symmetric branches, early fluctuations can be amplified. Compare independent 
 
 - *State* $x_t$ records the information needed at step $t$.
 - *Parameter* $r$ sets a condition of the model.
-- *Trajectory* is the sequence of states from a chosen $x_0$.
+- *Trajectory* is the sequence of states from a chosen $x_0$#cite(label("roli2019complex")).
 
-== When Does a Queue Grow?
+== A Discrete Model of the Queue
 
 #lead[Three robots wait at B. Two arrive and the door admits one.]
 
 #align(center)[$ q_(t+1) = max(0, q_t + a_t - d_t) $]
 
 - $q_t$ robots are waiting. During the interval $a_t$ arrive and at most $d_t$ can pass.
-- The next queue size is $3 + 2 - 1 = 4$.
+- The next queue size is $3 + 2 - 1 = #dynamics.queue$.
 - If the gap persists, the queue keeps growing in this model.
 
 #v(0.4em)
-Divert one arrival per interval to D. Does the queue at B shrink, or merely stop growing?
+Diverting one arrival per interval balances arrivals and departures. The existing queue remains.
 
 == Logistic Map (Part I)
 
-#lead[A single nonlinear rule can produce several kinds of behaviour]
+#lead[A discrete model of population growth]
 
-#align(center)[$ x_(t+1) = r x_t (1 - x_t), quad 0 <= x_t <= 1, quad 0 <= r <= 4 $]
+#align(center)[$ x_(t+1) = f_r (x_t) = r x_t (1 - x_t), quad x_t in [0,1], quad r in [0,4] $]
 
-- Read $x_t$ as a normalised population in a toy model.
-- The factor $(1 - x_t)$ limits growth as population increases.
-- With $r=2$ and $x_0=0.25$, the next state is $0.375$#cite(label("may1976logistic")).
+- $x_t$ is the normalised population at generation $t$.
+- The growth factor $r(1-x_t)$ decreases as the population increases.
+- Fixing $r$ and the initial state $x_0$ determines the entire trajectory#cite(label("may1976logistic")).
+
+#v(0.3em)
+For $r = 2$ and $x_0 = 0.25$, the first two iterations give $x_1 = #dynamics.x1$ and $x_2 = #dynamics.x2$.
 
 == Logistic Map (Part II)
 
-#lead[Test what happens to a small perturbation]
+#lead[Fixed points are intersections of the map with the diagonal]
 
-A fixed point $x^*$ satisfies $f(x^*) = x^*$. Perturb it and iterate again.
+#plot("logistic-function", "The three parabolas cross the diagonal at zero and at 1 minus 1/r.", width: 69%)
 
-#pair(
-  card([Attracting], [Nearby states return towards the fixed point.]),
-  card([Repelling], [Sufficiently small nonzero perturbations grow locally.]),
-)
-
-#v(0.5em)
-At $r=2$, both $0$ and $0.5$ are fixed points. Starting at $0.25$, which one do we approach?
+#caption[Solving $f_r (x) = x$ gives $0$ and, for $r > 1$, $x^* = 1 - 1/r$. At the latter, $f'_r (x^*) = 2 - r$, so small perturbations decay for $1 < r < 3$.]
 
 == Logistic Map (Part III)
 
-#lead[Changing one parameter changes the long-run dynamics]
+#lead[Time series for $x_(t+1) = r x_t (1 - x_t)$ with $x_0 = 0.23$]
 
-#plot("logistic-trajectories", "Logistic map: convergence at r=2.8, a period-two cycle at r=3.2 and irregular dynamics at r=3.9", width: 90%)
+#plot("logistic-trajectories", "Each dot represents one iterate from step 0 through 32. The orbits approach a fixed point, alternate between two values, or vary irregularly.", width: 97%)
 
-#caption[All three runs start at $x_0=0.23$. The plots show steps 40–64. Which trajectories revisit the same values?]
+#caption[Each dot is an iterate. At $r = 2.8$ the attracting fixed point is $x^* approx #dynamics.fixed$. At $r = 3.2$ the attracting cycle has period two, with values near $#dynamics.low$ and $#dynamics.high$.]
 
 == Sensitivity to Initial Conditions
 
-#lead[Nearby trajectories can diverge under the same deterministic rule]
+#lead[Two trajectories of the same map with $r=3.9$]
 
-#plot("logistic-sensitivity", "Overlaid traces for two nearby initial states at r=3.9", width: 76%)
+#plot("logistic-sensitivity", "Absolute separation on a logarithmic scale for 61 successive pairs of iterates. Separation varies over several orders of magnitude.", width: 84%)
 
-#caption[$r=3.9$, $x_0=0.23$ and $x'_0=0.230001$. At which step can you first distinguish the two curves at this scale?]
+#caption[For $x_0 = 0.23$ and $x'_0 = 0.230001$, the distance $abs(x_t - x'_t)$ grows from $10^(-6)$ to about $#dynamics.gap$ at $t=20$. It can also decrease between successive steps.]
 
 == Bifurcations
 
-#lead[The stable regime can change as a parameter varies]
+#lead[As $r$ increases, a fixed point loses stability and a cycle appears]
 
-#plot("logistic-bifurcation", "Late iterates of the logistic map plotted against r, showing period doubling and periodic windows", width: 78%)
+#plot("logistic-bifurcation", "Logistic map over r from 2.8 to 4, with period doubling and periodic windows.", width: 72%)
 
-#caption[Late iterates over a parameter sweep. Bands with a few branches reveal periodic windows#cite(label("may1976logistic")).]
+#caption[For each $r$ from 2.8 to 4 in steps of 0.001, start at $x_0 = 0.23$, discard 1,000 iterations and plot the next 128. Periodic windows recur within the irregular region#cite(label("may1976logistic")).]
 
 == Attractors and Transients
 
@@ -177,7 +176,7 @@ At $r=2$, both $0$ and $0.5$ are fixed points. Starting at $0.25$, which one do 
 #v(0.5em)
 For a finite deterministic network, some state eventually repeats. From that point the trajectory follows a cycle, possibly of length one.
 
-== Exercise: Does One Changed Bit Spread?
+== Exercise: Propagation of a Perturbation
 
 #lead[Start at $(A,B)=(0,0)$ and change only $A$ in a second copy]
 
@@ -187,20 +186,18 @@ For a finite deterministic network, some state eventually repeats. From that poi
 2. Count the bits that differ before and after the update.
 3. Predict what happens on the following step.
 
-== Does a Perturbation Spread?
+== Hamming Distance Between Trajectories
 
-#lead[How many bits differ at each step?]
+#lead[Hamming distance counts positions with different values]
 
 #table(columns: (1.35fr, 1fr, 1fr, 1fr), inset: 9pt,
   stroke: (x: none, y: 0.6pt + rgb("#d1dcde")),
   table.header([*Step*], [*Reference*], [*Perturbed*], [*Distance*]),
-  [Initial], [$(0,0)$], [$(1,0)$], [1 bit],
-  [First update], [$(0,0)$], [$(1,1)$], [2 bits],
-  [Second update], [$(0,0)$], [$(1,1)$], [2 bits],
+  ..dynamics.hamming.flatten(),
 )
 
 #v(0.5em)
-The perturbation *spreads* to B, then persists. Under which replacement rule would the two copies return to the same state?
+The perturbation reaches B after one step. Replacing both OR gates with AND gates would instead bring both copies to $(0,0)$ in one step.
 
 == Order, Sensitivity and Criticality
 
@@ -215,41 +212,48 @@ A single irregular trajectory is insufficient evidence of criticality. Compare s
 
 = Measuring Collective Behaviour
 
-== Entropy
+== Shannon Entropy of a Binary Choice
 
-#lead[How uncertain is the branch taken by a randomly chosen ant?]
+#lead[Let $p$ be the probability that a crossing uses the left branch]
 
 #align(center)[$ H(X) = -sum_x p(x) log_2 p(x) $]
 
-#pair(
-  card([All ants choose left], [One possible outcome has probability 1. Entropy is 0 bits.]),
-  card([The branches split 50–50], [Two equally likely outcomes give 1 bit of entropy.]),
-)
+#grid(columns: (1.35fr, 1fr), gutter: 0.8cm, align: horizon,
+  plot("binary-entropy", "Binary entropy in bits rises from zero to one at p = 0.5 and falls symmetrically to zero.", width: 100%),
+  [
+    *One branch only* gives zero uncertainty.
 
-#v(0.4em)
-This measure describes a distribution over a chosen observable#cite(label("shannon1948communication")).
+    A *90–10 split* gives $#dynamics.entropy$ bits per choice.
+
+    *Equal probabilities* maximise entropy at one bit#cite(label("shannon1948communication")).
+  ],
+)
 
 == Entropy and Structure
 
-#lead[Order in time can be invisible in aggregate counts]
+#lead[Two processes with the same marginal distribution]
 
 #pair(
-  card([Alternating], [L, R, L, R, …\ Each branch occurs half the time.]),
-  card([Independent draws], [A fair coin chooses L or R at every step.]),
+  card([Alternation], [Choose the first branch by a fair coin toss. Each subsequent crossing uses the other branch.]),
+  card([Independent choices], [Toss a fair coin for every crossing. Earlier crossings carry no information about the next choice.]),
 )
 
-#v(0.4em)
-Sample a random position. Both models give one bit of marginal entropy. In which one does the previous branch predict the next?
+#v(0.55em)
+Both processes have $P(L) = P(R) = 1/2$ and $H(X_t) = 1$ bit. They differ in the conditional distribution of $X_(t+1)$ given $X_t$.
 
 == Mutual Information
 
-#lead[How much does one observation reduce uncertainty about another?]
+#lead[Information shared by successive branch choices]
 
-#align(center)[$ I(X; Y) = H(Y) - H(Y | X) $]
+#align(center)[$ I(X_t; X_(t+1)) = H(X_(t+1)) - H(X_(t+1) | X_t) $]
 
-- Let $X$ be the previous branch and $Y$ the next one.
-- Alternation gives 1 bit of mutual information in a balanced sequence.
-- Independent fair draws give 0 bits. Dependence alone does not establish a causal mechanism.
+#table(columns: (1.6fr,1fr,1fr,1fr), inset: 9pt, stroke: (x: none, y: 0.6pt + rgb("#d1dcde")),
+  table.header([*Process*], [*Marginal*], [*Conditional*], [*Shared*]),
+  ..dynamics.info.flatten(),
+)
+
+#v(0.5em)
+For the alternating process, observing a single choice determines the next one. Mutual information measures dependence. Establishing causation requires additional assumptions.
 
 == Exercise: Remove the Trail Signal
 
@@ -262,13 +266,13 @@ Sample a random position. Both models give one bit of marginal entropy. In which
 #v(0.4em)
 An example outcome is the fraction using the shorter branch after a fixed warm-up, compared across independent runs.
 
-== What Explains the Pattern?
+== From Pattern to Mechanism
 
-#lead[If traffic still concentrates without a trail signal, what else could explain it?]
+#lead[An alternative explanation for asymmetric traffic is a bias in the arena]
 
 - Identify the interaction that could produce the collective pattern.
 - Change a parameter or remove a mechanism and compare trajectories.
 - Choose measurements that distinguish the explanations.
 
 #v(0.4em)
-Next, change the network while keeping the local rule fixed.
+In a robot network we can vary the topology while keeping the forwarding rule fixed.
