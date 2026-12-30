@@ -2,13 +2,10 @@
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme
 
-
 #show: embodied-theme.with([Automated Reasoning], duration: 55)
 
-
-#import "slide-components.typ": lead, caption, pair, card, code
-#let pic(name, height: 7.5cm, width: 100%) = align(center,
-  image("images/T-06/" + name, height: height, width: width, fit: "contain"))
+#import "slide-components.typ": lead, caption, pair, card, code, artwork
+#let pic = artwork.with("T-06")
 
 #title-slide()
 
@@ -25,7 +22,7 @@
 - The representation determines which question the solver actually answers.
 
 #v(0.4em)
-A correct answer about a model still depends on modelling the relevant facts#cite(label("russell2021aima")).
+If $S$ omits the snow on a mountain pass, what can a proof about route availability tell us?#cite(label("russell2021aima"))
 
 == Proofs and Countermodels
 
@@ -49,11 +46,11 @@ A timeout supplies neither a proof nor a countermodel#cite(label("robinson1965re
 )
 
 #v(0.5em)
-The distinction concerns the process; both need a precise statement and assumptions.
+Which part of the proof could we delegate once a human has supplied a useful lemma?
 
 == Decidability and Limits
 
-#lead[A missing answer is not always a negative answer]
+#lead[What does a timeout tell us about validity?]
 
 - A *decision procedure* terminates with yes or no for every input in its scope.
 - First-order validity is *semi-decidable*: a complete fair proof search can find every valid formula, but need not halt on an invalid one.
@@ -71,7 +68,7 @@ Restricting the logic or the problem can make decision procedures possible#cite(
 - *Guarantees:* soundness, completeness and termination are separate properties.
 
 #v(0.4em)
-Generating useful consequences and removing redundancy both matter.
+A sound rule can derive the same fact indefinitely. Which property does that put at risk?
 
 == Satisfiability (Part I)
 
@@ -90,14 +87,18 @@ A satisfying assignment is $C = "false"$, $M = "true"$.
 
 == Satisfiability (Part II)
 
-#lead[Search for an assignment rather than a free-form explanation]
+#lead[How much search does this instance require?]
 
-- *Propagate:* infer forced assignments such as $not C$ and then $M$.
-- *Branch:* try an assignment when choices remain.
-- *Backtrack:* revise a choice when it leads to a conflict.
+#align(center)[$ (C or M) and (not C or not M) and not C $]
+
+#table(columns: (1fr, 1.85fr, 1.65fr), stroke: (x: none, y: 0.6pt + rgb("#d1dcde")), inset: 9pt,
+  table.header([*Unit clause*], [*Forced assignment*], [*Remaining constraint*]),
+  [$not C$], [$C = "false"$], [$M$],
+  [$M$], [$M = "true"$], [All clauses satisfied],
+)
 
 #v(0.4em)
-These are core ideas of DPLL-style search#cite(label("davis1962machine")). SAT is decidable, but large instances can still be difficult.
+Unit propagation suffices here. DPLL branches when choices remain and backtracks on conflicts#cite(label("davis1962machine")). Which choice reappears if we remove $not C$?
 
 = Defaults and Explanations
 
@@ -136,18 +137,28 @@ Failure to prove #raw("blocked(moria)") does not establish that Moria is safe.
 )
 
 #v(0.4em)
-ASP computes stable models of a program rather than following a Prolog-style goal trace#cite(label("lifschitz2019asp")).
+Which stable model survives if we add the integrity constraint #raw(":- via_caradhras.")?#cite(label("lifschitz2019asp"))
 
 == Abductive Reasoning
 
-#lead[Find hypotheses that could explain an observation]
+#lead[The beacon of Gondor is lit. Has someone called for help?]
 
-- *Observation:* a beacon of Gondor is lit.
-- *Candidate explanations:* an alarm was raised, or a beacon test is in progress.
-- *Constraints:* check messages and test schedules against each hypothesis.
+#grid(columns: (1fr, 1.1fr), gutter: 1.1cm, align: top,
+  [
+    #image("images/T-06/beacon.jpg", width: 100%, height: 6.1cm, fit: "contain",
+      alt: "A beacon burning at dusk on Dover’s Hill.")
+    #caption[#link("https://commons.wikimedia.org/wiki/File:Burning_beacon_on_Dover%27s_Hill_-_geograph.org.uk_-_8065067.jpg")[_Burning beacon on Dover’s Hill_, Philip Halling] \
+      Geograph / #link("https://creativecommons.org/licenses/by-sa/2.0/")[CC BY-SA 2.0]]
+  ],
+  [
+    *Two hypotheses* fit the observation. The watch has raised the alarm, or the guards are testing the beacon.
 
-#v(0.5em)
-An abductive explanation is a supported possibility, not a conclusion guaranteed by the observation alone#cite(label("kakas1992abductive")).
+    *Abduction* seeks hypotheses that explain the evidence and remain consistent with our background knowledge#cite(label("kakas1992abductive")).
+  ],
+)
+
+#v(0.4em)
+A test was scheduled for tonight. Does that rule out an alarm?
 
 = Verification and Applications
 
@@ -160,15 +171,15 @@ An abductive explanation is a supported possibility, not a conclusion guaranteed
 - *Check:* establish the property or return a counterexample.
 
 #v(0.5em)
-Finite-state model checking makes this exploration automatic; state-space growth remains a challenge#cite(label("clarke1999model")).
+For a team of $n$ robots, each with three local states, there are up to $3^n$ joint states to consider#cite(label("clarke1999model")).
 
 == Model Checking (Part II)
 
-#lead[Can the Ring-bearer remain undetected?]
+#lead[Can we guarantee that the Ring-bearer is never detected?]
 
-#pic("model-checking.svg", height: 8cm)
+#pic("model-checking", "Wearing the Ring from the hidden state allows detection.", height: 8cm)
 
-#caption[Safety requirement: the bearer is never detected. This simplified model admits a violating execution.]
+#caption[The sequence Hidden → Worn → Hidden avoids detection. Why does one safe execution tell us so little?]
 
 == Reasoning about Actions
 
@@ -179,7 +190,7 @@ Finite-state model checking makes this exploration automatic; state-space growth
 - *Frame problem:* how do we represent what remains unchanged?
 
 #v(0.5em)
-Moving Frodo from the Shire to Rivendell changes his location; possession of the Ring can remain unchanged#cite(label("russell2021aima")).
+Frodo travels from the Shire to Rivendell. Which rule lets us infer that he still carries the Ring?#cite(label("russell2021aima"))
 
 == Logic in Intelligent Systems
 
@@ -192,15 +203,19 @@ Moving Frodo from the Shire to Rivendell changes his location; possession of the
 )
 
 #v(0.4em)
-A logical representation can complement other components of an intelligent system.
+A route can satisfy the encoded constraints and still be hazardous. Which assumptions would you verify before departure?
 
-== Automated Reasoning: Take-Home Messages
+== What a Solver’s Answer Establishes
 
-#lead[Match the question, the method and the guarantee]
+#lead[What may the agent conclude?]
 
-- Choose a formalism that expresses the relevant assumptions and properties.
-- Choose a procedure suited to that reasoning task and its resource budget.
-- Interpret proofs, models, finite failure and unknown outcomes correctly.
+#table(columns: (1fr, 2.45fr), stroke: (x: none, y: 0.6pt + rgb("#d1dcde")), inset: 10pt,
+  table.header([*Result*], [*Interpretation*]),
+  [Proof], [The claim follows from the premises in a sound calculus.],
+  [Countermodel], [The premises can hold while the claim is false.],
+  [Finite failure], [The search exhausted the alternatives for this query.],
+  [Timeout], [The procedure ran out of time. The question remains open.],
+)
 
-#v(0.4em)
-*An intelligent system needs more than an answer: it needs the right meaning for that answer.*
+#v(0.45em)
+Which of these results could justify closing a route to traffic?

@@ -2,13 +2,10 @@
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme
 
-
 #show: embodied-theme.with([Logic and Computation], duration: 35)
 
-
-#import "slide-components.typ": lead, caption, pair, card, code
-#let pic(name, height: 7.5cm, width: 100%) = align(center,
-  image("images/T-05/" + name, height: height, width: width, fit: "contain"))
+#import "slide-components.typ": lead, caption, pair, card, code, artwork, commons-photo
+#let pic = artwork.with("T-05")
 
 #title-slide()
 
@@ -16,14 +13,14 @@
 
 == Computational Logic
 
-#lead[Logic can play three roles in computer science]
+#lead[Where does logic enter an agent architecture?]
 
 - *Represent computation:* describe a system, state or requirement.
 - *Reason about computation:* justify that a property follows.
 - *Perform computation:* execute a logic program by answering queries.
 
 #v(0.5em)
-Here, logic is a tool for engineering reasoning agents#cite(label("russell2021aima")).
+An agent can use rules to choose an action. We can also ask whether those rules ever permit an unsafe choice#cite(label("russell2021aima")).
 
 == Syntax and Semantics
 
@@ -39,29 +36,46 @@ A conclusion is *entailed* when it is true in every model of the premises.
 
 == Inference Rules
 
-#lead[The form of an argument can justify its conclusion]
+#lead[Which way does the inference go?]
 
-#align(center)[#text(size: 1.4em)[$ frac(p quad p arrow.r q, q) $]]
+#grid(columns: (1.45fr, 1fr), gutter: 1.1cm, align: horizon,
+  [
+    $p$ stands for “the One Ring is destroyed”. \
+    $q$ stands for “Sauron is defeated”.
 
-- $p$: the One Ring is destroyed.
-- $p arrow.r q$: if the Ring is destroyed, Sauron is defeated.
-- By *modus ponens*, infer $q$: Sauron is defeated.
+    #align(center)[#text(size: 1.4em)[$ frac(p quad p arrow.r q, q) $]]
 
-#v(0.4em)
-Derivability $S tack.r phi$ and entailment $S models phi$ are distinct notions.
+    *Modus ponens* licenses the step to $q$.
+
+    If we knew $q$ and $p arrow.r q$, could we infer $p$?
+  ],
+  commons-photo("T-05/one-ring", "Replica of the One Ring on a rock",
+    "The_One_Ring_(31626343711).jpg", "Tony Hisgett", height: 6.1cm),
+)
 
 == Soundness and Completeness
 
-#lead[Relating derivations to logical consequence]
+#lead[How do proofs relate to truth in every model?]
 
-#pair(
-  card([Soundness], [What the calculus proves is entailed.]),
-  card([Completeness], [What is entailed can be proved in the calculus.]),
+#grid(columns: (1fr, 1fr), gutter: 1cm, align: top,
+  [
+    *Soundness*
+
+    $ S tack.r phi quad arrow.r.double quad S models phi $
+
+    Every formula we can derive follows from the premises.
+  ],
+  [
+    *Completeness*
+
+    $ S models phi quad arrow.r.double quad S tack.r phi $
+
+    Every logical consequence of the premises has a derivation.
+  ],
 )
 
-#align(center)[$ S tack.r phi quad med "versus" quad med S models phi $]
-
-#caption[These properties concern a specified logic and proof calculus; they do not guarantee efficient search.]
+#v(0.5em)
+If a proof exists, will *this search strategy* find it?
 
 = Deduction as Computation
 
@@ -81,7 +95,7 @@ A proof-search strategy turns inference rules into an executable procedure#cite(
 
 #lead[Forward chaining: from known facts towards a conclusion]
 
-#pic("forward-chaining.svg", height: 8cm)
+#pic("forward-chaining", "Two premises jointly entail that Aragorn protects the Ring.", height: 8cm)
 
 #caption[Apply a rule to established premises; add the derived conclusion.]
 
@@ -89,7 +103,7 @@ A proof-search strategy turns inference rules into an executable procedure#cite(
 
 #lead[Backward chaining: from a goal towards required premises]
 
-#pic("backward-chaining.svg", height: 8cm)
+#pic("backward-chaining", "The goal of proving protection generates two subgoals about guarding and carrying.", height: 8cm)
 
 #caption[Select a rule for the goal; try to establish each of its premises.]
 
@@ -102,7 +116,7 @@ A proof-search strategy turns inference rules into an executable procedure#cite(
 - A branch may fail or continue forever, even when another branch succeeds.
 
 #v(0.4em)
-Domain knowledge can guide search; it does not remove computability limits.
+Suppose the first branch loops forever and the second contains a proof. What happens under depth-first search?
 
 = Logic Programming
 
@@ -121,7 +135,7 @@ For a definite rule, $A arrow.l B_1, dots, B_n$, read “to prove $A$, prove the
 
 == Terms and Unification
 
-#lead[Matching is a computation over symbolic structure]
+#lead[Which substitution makes the two terms identical?]
 
 - Terms include variables, constants and structured expressions.
 - A substitution replaces variables with terms.
@@ -129,7 +143,7 @@ For a definite rule, $A arrow.l B_1, dots, B_n$, read “to prove $A$, prove the
 
 #code[#raw("guards(X, frodo)  and  guards(aragorn, frodo)\n\nUnifier: X = aragorn", block: true)]
 
-#caption[Unification is symbolic matching, not a statistical similarity measure.]
+#caption[Can the same variable match two different constants in #raw("guards(X, X)") and #raw("guards(aragorn, frodo)")?]
 
 == A Logic Program
 
@@ -156,14 +170,14 @@ The query #raw("protects(X, ring)") returns #raw("X = aragorn") and #raw("X = le
 
 == Success, Failure and Search
 
-#lead[Three possible outcomes must be distinguished]
+#lead[What do we learn when the interpreter gives no answer?]
 
 - *Success:* a derivation completes, possibly yielding variable bindings.
 - *Finite failure:* the search finitely exhausts all alternatives without success.
 - *Non-termination:* the search continues without returning an answer.
 
 #v(0.5em)
-Failure on one branch is not necessarily failure of the whole query.
+If the first candidate fails, backtracking can still produce a different binding for #raw("X").
 
 == Logic and Computation: Take-Home Messages
 

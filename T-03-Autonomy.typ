@@ -5,11 +5,9 @@
 
 #show: embodied-theme.with([Autonomy], duration: 90)
 
-
 // Reusable interaction diagrams are defined in diagrams.typ.
-#import "slide-components.typ": lead, caption, pair, card, code
-#let pic(name, height: 8cm, width: 100%) = align(center,
-  image("images/T-03/" + name, height: height, width: width, fit: "contain"))
+#import "slide-components.typ": lead, caption, pair, card, code, artwork, commons-photo
+#let pic = artwork.with("T-03")
 
 #title-slide()
 
@@ -17,7 +15,7 @@
 
 == Autonomy and Living Systems
 
-#lead[Living systems provide our first examples]
+#lead[What does each system have to maintain?]
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.7cm, align: top,
   card([A cell], [Maintains a boundary and renews its components.]),
@@ -43,7 +41,7 @@ This is the central idea of *autopoiesis*#cite(label("varela1974autopoiesis")).
 
 #lead[The cell: processes and boundary sustain each other]
 
-#pic("cell-autopoiesis.svg", height: 8cm)
+#pic("cell-autopoiesis", "Metabolic processes renew the components that maintain the cellular boundary.", height: 8cm)
 
 #caption[Conceptual diagram of cellular self-maintenance#cite(label("maturana1980autopoiesis")).]
 
@@ -112,7 +110,7 @@ Robustness is relative to the perturbations considered.
 
 #lead[Regulating internal conditions within a viable range]
 
-#pic("homeostasis.svg", height: 6.5cm)
+#pic("homeostasis", "A feedback loop measures temperature and adjusts heat loss.", height: 6.5cm)
 
 #v(0.4em)
 Temperature and blood composition are examples of regulated variables.
@@ -245,7 +243,7 @@ Here, “fully” does not mean self-generated goals or freedom from all constra
 
 == Driving Automation (Part I)
 
-#lead[Three terms make the levels easier to understand]
+#lead[Who drives, under which conditions, and who takes over?]
 
 - *Dynamic driving task:* the operational and tactical work of driving.
 - *Operational design domain:* the conditions for which a feature is designed.
@@ -289,20 +287,27 @@ The SAE taxonomy distinguishes roles, not just technical sophistication#cite(lab
 
 #lead[One trip can combine different automation features]
 
-#pic("driving-trip.svg", height: 8cm)
+#pic("driving-trip", "Three trips show manual driving, alternating features and automation within one domain.", height: 8cm)
 
 #caption[Three trip patterns adapted from SAE J3016 (2021), Fig. 1#cite(label("sae2021taxonomy")).]
 
 == Driving Automation (Part V)
 
-#lead[The crucial questions are concrete]
+#lead[Can you infer an automation level from a photograph?]
 
-- A Level 4 shuttle can operate in its domain without a human fallback driver.
-- Outside that domain, the same feature is not promised to drive.
-- Classify the *active feature and conditions*, rather than an entire brand or vehicle.
+#grid(columns: (1fr, 1.05fr), gutter: 1.2cm, align: horizon,
+  commons-photo("T-03/waymo", "A Waymo vehicle with a roof sensor assembly in San Francisco",
+    "Jaguar_I-Pace_autonomous_vehicle_by_Waymo.jpg", "DestinationFearFan", height: 6.4cm, share-alike: true),
+  [
+    Consider a shuttle approaching the edge of its operating domain.
 
-#v(0.4em)
-A larger operating domain and a higher automation level are different claims.
+    - Which feature is active?
+    - Who performs the driving task?
+    - Who handles the fallback?
+
+    The last question distinguishes Level 3 from Level 4#cite(label("sae2026taxonomy")).
+  ],
+)
 
 = Goals and Social Autonomy
 
@@ -320,19 +325,27 @@ Both can produce purposeful behaviour#cite(label("castelfranchi1995autonomy")).
 
 == Autonomous Goals (Part II)
 
-#lead[Freedom over means and freedom over ends]
+#lead[Who chooses the route? Who chooses the destination?]
 
-#pair(
-  card([Executive autonomy], [Given a goal, determine how to achieve it.]),
-  card([Motivational autonomy], [Generate, assess or adopt the goals that direct activity.]),
+#grid(columns: (1.1fr, 1fr), gutter: 1.15cm, align: top,
+  [
+    *Executive autonomy* concerns the means. On Mars, #link("https://science.nasa.gov/photojournal/autonav-drives-perseverance-forward/")[AutoNav] steers the rover around rocks towards a target set on Earth.
+
+    *Motivational autonomy* concerns the ends. An agent can assess, adopt or generate its own goals#cite(label("castelfranchi1995autonomy")).
+  ],
+  [
+    #align(center, image("images/T-03/perseverance.jpg", height: 6.4cm,
+      alt: "Curving wheel tracks behind Perseverance on the surface of Mars."))
+    #caption[#link("https://commons.wikimedia.org/wiki/File:PIA25171-MarsPerseveranceRover-Tracks-20220317.jpg")[Perseverance's tracks on Mars. NASA/JPL-Caltech.]]
+  ],
 )
 
-#v(0.5em)
-A delivery robot may choose its route while a human chooses the delivery#cite(label("castelfranchi1995autonomy")).
+#v(0.45em)
+What evidence would justify attributing motivational autonomy to the rover?
 
 == Autonomous Goals (Part III)
 
-#lead[Influence does not have to mean direct control]
+#lead[Can an agent decline a request?]
 
 - Incoming information is assessed before it becomes an accepted belief.
 - A proposed goal is adopted, revised or refused against existing aims and constraints.
@@ -384,7 +397,7 @@ Messages can request action; the agent's policy governs its response#cite(label(
 
 #lead[Computational autonomy is control plus a criterion]
 
-#pic("agent-boundary.svg", height: 8cm)
+#pic("agent-boundary", "Information enters an agent whose local state and policy determine its action.", height: 8cm)
 
 #caption[This architectural view concerns control inside the component; the host still controls its execution.]
 
@@ -403,7 +416,7 @@ A dedicated operating-system thread alone does not establish agency#cite(label("
 
 #lead[Agents interact through messages and environmental actions]
 
-#pic("agent-actions.svg", height: 8cm)
+#pic("agent-actions", "Agents exchange messages and act on a shared environment.", height: 8cm)
 
 #caption[Multi-agent systems expose the social dimension; a single agent can also act in an environment.]
 
@@ -443,28 +456,28 @@ Adding tools does not automatically create autonomous control.
 
 == LLM-Based Agents (Part IV)
 
-#lead[Feedback can change behaviour without retraining a model]
+#lead[What changes after a failed tool call?]
 
 - New observations can revise the plan or the next action.
 - Updating context or memory is different from updating model weights.
 - Useful autonomy also requires stopping conditions and permission boundaries.
 
 #v(0.5em)
-“Learning on the job” is a claim to examine, not an automatic property#cite(label("gulli2025patterns")).
+If we start a new session with the same model and no saved history, will it avoid the same mistake?#cite(label("gulli2025patterns"))
 
-== Agentic Multi-Agent Systems
+== Coordinating a Team of Agents
 
-#lead[Example: preparing an evidence-based answer]
+#lead[Three agents collaborate on an answer]
 
-#pic("agent-team.svg", height: 8cm)
+#pic("agent-team", "Three agents find evidence, check it and synthesise an answer through a shared task.", height: 8cm)
 
-#caption[Each role governs its own work; messages coordinate the shared objective.]
+#caption[The checker finds a contradiction. Who can request more evidence? Who can decide to stop?]
 
 = Conclusion
 
 == Comparing Autonomy
 
-#lead[Describe a profile, rather than assign one universal score]
+#lead[How autonomous is the delivery robot?]
 
 #table(
   columns: (1fr, 1.4fr),
@@ -476,11 +489,11 @@ Adding tools does not automatically create autonomous control.
 )
 
 #v(0.3em)
-A system can be strong on one dimension and limited on another.
+A robot can choose a route to the charger. What does that tell us about who sets its goals?
 
 == Take-Home Messages
 
-#lead[Keep three distinctions clear]
+#lead[Which kind of autonomy does the claim concern?]
 
 - *Biological autonomy:* sustaining an organisation while exchanging with the environment.
 - *Operational autonomy:* deciding and acting within a task and operating conditions.

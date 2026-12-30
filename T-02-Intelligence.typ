@@ -1,12 +1,11 @@
 #import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme
-#import "slide-components.typ": lead, caption
+#import "slide-components.typ": lead, caption, commons-photo
 
 #show: embodied-theme.with([Intelligence], duration: 60)
 
-
-// Vector illustrations are defined here; no additional image assets are required.
+// Inline illustrations for the conceptual models.
 #let illustration(body, view-height: 260, width: 70%) = align(center, image(bytes(
   "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 " + str(view-height) + "'>"
   + "<defs><marker id='arrow' markerWidth='8' markerHeight='8' refX='7' refY='4' orient='auto-start-reverse'><path d='M0,0 L8,4 L0,8 Z' fill='#23373b'/></marker><linearGradient id='food'><stop offset='0' stop-color='#f8fafb'/><stop offset='1' stop-color='#ffc17c'/></linearGradient></defs>"
@@ -33,7 +32,7 @@
  ],
  [*A human*
 
-  Learns, reasons, invents and sometimes makes obvious mistakes.
+  Revises a route after learning that a bridge is closed.
 
   *An artificial system*
 
@@ -55,7 +54,7 @@ The label reflects what an observer recognises as a meaningful achievement.
 - What *capabilities* do we expect from the system?
 
 #v(0.5em)
-We can make those choices explicit, then test the resulting claims.
+If the test is always the same maze, how would we distinguish navigation from memorisation?
 
 == What is Intelligence? (Part III)
 
@@ -69,14 +68,13 @@ For this course, ask:
 - How broadly does its competence transfer?
 
 #v(0.5em)
-Human similarity is one possible reference; it is not the only one.
-
+Change the maze while keeping the goal fixed. Which part of the competence transfers?
 
 = Life and Intelligence
 
 == Life and Intelligence (Part I)
 
-#lead[Start from living systems, not only from human reasoning]
+#lead[Which competences precede explicit reasoning?]
 
 Living organisms face changing conditions and must sustain the processes that keep them alive.
 
@@ -142,20 +140,26 @@ _Escherichia coli_ alternates swimming runs and tumbles. Chemical sensing biases
 
 #illustration("<rect x='20' y='20' width='860' height='140' rx='12' fill='url(#food)'/><path d='M75 125 L155 80 L175 105 L290 130 L370 55 L430 85 L610 65 L800 60' class='edge'/><text x='35' y='210'>Lower attractant</text><text x='650' y='210'>Higher attractant</text><text x='450' y='250' text-anchor='middle' class='small'>Schematic biased random movement; not an experimental trajectory</text>", view-height: 270)
 
-The organism responds effectively without explaining its actions or representing a symbolic route.
+Which regularity would you look for across many trajectories?
 
 == Bacterial Competence (Part II)
 
-#lead[Chemical interaction can coordinate a population]
+#lead[What can a bacterium sense about its neighbours?]
 
-In quorum sensing, bacteria produce and detect chemical signals that can regulate collective activity#cite(label("diggle2007quorum")).
+#grid(columns: (1.35fr, 1fr), gutter: 1cm, align: horizon,
+  [
+    In *quorum sensing*, bacteria produce and detect signals that can alter gene expression#cite(label("diggle2007quorum")).
 
-- Signal concentration depends on production and environmental conditions.
-- Responses can alter gene expression and shared activities.
-- Cooperation and conflict can both arise within the population.
+    The local concentration depends on how quickly the signal accumulates and disperses.
 
-#v(0.6em)
-Sensing and coordinated responses do not require a nervous system or conscious deliberation.
+    Could two populations of different sizes give the same reading?
+  ],
+  [
+    #commons-photo("T-02/e-coli", "Scanning electron micrograph of Escherichia coli",
+      "E._coli_Bacteria_(7316101966).jpg", "NIAID", height: 6.2cm)
+    #caption[_E. coli_ under the scanning electron microscope.]
+  ],
+)
 
 = From Being to Knowing
 
@@ -252,16 +256,16 @@ Remembering or imagining an event can also evoke an emotional response.
 
 == Feelings and Emotions (Part IV)
 
-#lead[Affect participates in cognition]
+#lead[How does an emotional response affect a decision?]
 
-What we perceive, remember, imagine and reason about can evoke affective responses.
+Imagine hearing a crash behind you while crossing a street.
 
-- Bodily conditions contribute to what matters to the organism.
-- Emotional responses can influence attention and action.
-- Thought can change feelings, while feelings can change the course of thought.
+- Where does your attention shift?
+- Which action do you interrupt?
+- What changes once you recognise the sound?
 
-#v(0.7em)
-In this account, feelings form part of the context of human cognition rather than a separate output added after reasoning.
+#v(0.6em)
+In Damasio’s account, changes in bodily state can influence what we attend to and how we evaluate alternatives#cite(label("damasio2021feeling")).
 
 == Perception (Part I)
 
@@ -270,14 +274,14 @@ In this account, feelings form part of the context of human cognition rather tha
 #text(size: 18pt)[
 #table(columns: (1.2fr, 1.7fr, 1.8fr), inset: 8pt, stroke: 0.4pt + rgb("d8dfe1"),
  [*Mode*], [*Concerns*], [*Examples*],
- [Exteroception], [The surrounding world], [Seeing an obstacle; hearing a sound],
- [Proprioception], [Position and movement of the body], [Sensing the position of an arm],
- [Interoception], [Internal bodily conditions], [Signals contributing to thirst or awareness of a heartbeat],
+ [Exteroception], [The surrounding world], [Hearing a crash],
+ [Proprioception], [Body position and motion], [Sensing a bent elbow],
+ [Interoception], [Internal bodily conditions], [Feeling a racing heart],
 )
 ]
 
 #v(0.7em)
-Perceptual representations are constructed from information; they are not the world itself#cite(label("damasio2021feeling")).
+The nervous system integrates these signals into a percept#cite(label("damasio2021feeling")).
 
 == Perception (Part II)
 
@@ -299,37 +303,53 @@ Perceptual representations are constructed from information; they are not the wo
 )
 
 #v(0.6em)
-Example: a sudden noise, a change in posture and a racing heart involve different, interacting sources of information.
+A crash makes you turn around. Your heart starts racing. Which signals came from the street, and which came from your own body?
 
 == Mind and Consciousness (Part I)
 
-#lead[Mind as an ongoing production of mental contents]
+#lead[Which way is the animal looking?]
 
-Damasio describes mind through the production of images arising from perception, memory or their combination#cite(label("damasio2021feeling")).
+#grid(columns: (1fr, 1fr), gutter: 1.1cm, align: top,
+  [
+    #align(center, block(width: 11cm, height: 6.05cm, clip: true)[
+      #place(top + left, dy: -2.13cm, image("images/T-02/duck-rabbit.png", width: 11cm, height: 9.34cm,
+        alt: "The bill of a duck seen in profile can also be seen as the ears of a rabbit facing the other way."))
+    ])
+    #caption[#link("https://commons.wikimedia.org/wiki/File:Kaninchen_und_Ente.png")[_Fliegende Blätter_, 1892]. Detail, public domain.]
+  ],
+  [
+    In Damasio's account, the mind continually forms _images_ from perception and memory#cite(label("damasio2021feeling")).
 
-- “Images” here are not restricted to visual pictures.
-- They can concern sounds, bodily sensations, objects, actions and relationships.
-- They carry information that can be recalled, combined and transformed.
+    The term also covers non-visual contents. Try recalling the sound of a familiar voice.
+  ],
+)
 
-#v(0.6em)
-Recognising a voice and imagining a familiar place involve different kinds of mental content.
+#v(0.55em)
+What changes when the beak becomes a pair of ears?
 
 == Mind and Consciousness (Part II)
 
-#lead[Perspective gives experience a point of view]
+#lead[Whose experience are we trying to explain?]
 
-A conscious experience occurs from the perspective of a particular organism.
+#grid(columns: (1fr, 1fr), gutter: 1.4cm, align: top,
+  [
+    *An observer*
 
-- Its body has a location and a condition.
-- Its sensory channels provide a situated view.
-- Feelings connect mental activity with the state of that body.
+    I can record when you turned around, measure your pulse and ask what you heard.
+  ],
+  [
+    *The person in the street*
+
+    You hear the crash behind you and feel your heart racing.
+  ],
+)
 
 #v(0.7em)
-This first-person perspective differs from the external observer's judgement that a behaviour looks intelligent.
+Which observations would support a claim about what the event felt like to you?
 
 == Mind and Consciousness (Part III)
 
-#lead[Having mental processes and consciously experiencing them are different]
+#lead[Which mental contents enter conscious experience?]
 
 In Damasio's account, consciousness involves experiencing mental contents as occurring within one's own living organism.
 
@@ -346,13 +366,11 @@ Much information processing and bodily regulation occurs without becoming part o
 
 #illustration("<rect x='20' y='20' width='220' height='70' rx='10' class='box'/><text x='130' y='63' text-anchor='middle'>Body conditions</text><rect x='340' y='20' width='220' height='70' rx='10' class='box'/><text x='450' y='50' text-anchor='middle'>World</text><text x='450' y='80' text-anchor='middle'>perception</text><rect x='660' y='20' width='220' height='70' rx='10' class='box'/><text x='770' y='63' text-anchor='middle'>Memory</text><path d='M130 95 L360 175' class='edge'/><path d='M450 95 V170' class='edge'/><path d='M770 95 L540 175' class='edge'/><rect x='280' y='180' width='340' height='80' rx='12' class='box'/><text x='450' y='213' text-anchor='middle'>Experienced</text><text x='450' y='246' text-anchor='middle'>mental contents</text><text x='450' y='310' text-anchor='middle' class='small'>From the perspective of this living organism</text>", view-height: 325, width: 65%)
 
-This is a conceptual summary of the biological account, not a diagram of brain regions.
-
-Consciousness involves more than assembling an inventory of information#cite(label("damasio2021feeling")).
+A remembered sound can change how we interpret the same noise. Where does that prior experience enter this model?#cite(label("damasio2021feeling"))
 
 == Mind and Consciousness (Part V)
 
-#lead[A research problem, not a settled checklist]
+#lead[What evidence could distinguish theories of consciousness?]
 
 Accounts of consciousness differ in their proposed mechanisms and in the evidence they seek to explain#cite(label("seth2022theories")).
 
@@ -407,7 +425,6 @@ A successful test demonstrates performance under its conditions; it does not ide
 #v(0.7em)
 Fluent language, effective action and extensive autonomy do not by themselves settle the question of consciousness.
 
-
 = Civilisations and Intelligence
 
 == The Kardashev Scale (Part I)
@@ -428,7 +445,7 @@ Kardashev proposed a classification by the *power a civilisation can harness*#ci
   [III], [Galactic], [$10^36$ W],
 )
 
-#text(size: 0.8em)[Modern normalised convention#cite(label("gray2020extended")); the original Type I was near 1960s Earth. This measures technological capacity, not cognitive ability directly.]
+#text(size: 0.8em)[These are modern reference values#cite(label("gray2020extended")). Kardashev placed Type I near the power use of Earth in the 1960s.]
 
 == The Kardashev Scale (Part II)
 
@@ -542,7 +559,7 @@ Paraphrasing the remaining laws#cite(label("cipolla2021stupidity")):
 )
 
 #v(0.8em)
-Being knowledgeable or technically skilled does not ensure that one's actions produce good outcomes.
+Cipolla classifies actions by their consequences. Where would a technically flawless but harmful decision fall?
 
 == The Basic Laws of Human Stupidity (Part III)
 
@@ -563,7 +580,6 @@ Imagine a navigation system that saves its users time by diverting traffic throu
 #v(0.7em)
 A system can optimise its local objective while producing undesirable collective consequences.
 
-
 = Thinking Fast, Slow (and Artificial Thinking)
 
 == Thinking, Fast, Slow and Artificial (Part I)
@@ -581,7 +597,7 @@ Fast processing can be highly competent; deliberate reasoning can also be mistak
 
 == Thinking, Fast, Slow and Artificial (Part II)
 
-#lead[AI assistance introduces an external contribution]
+#lead[Who checks the advice?]
 
 Shaw and Nave propose a *System 3*: artificial cognition consulted outside the human brain#cite(label("shaw2026thinking")).
 
@@ -590,7 +606,7 @@ Shaw and Nave propose a *System 3*: artificial cognition consulted outside the h
 - Their experiments show that correct advice can help while faulty advice can reduce performance.
 
 #v(0.7em)
-A proposed framework from a research paper: the question is how AI changes the overall process of human judgement.
+To measure reliance, compare the same decision with correct advice, misleading advice and no advice.
 
 == Thinking, Fast, Slow and Artificial (Part III)
 
@@ -612,7 +628,7 @@ A proposed framework from a research paper: the question is how AI changes the o
 )
 
 #v(0.6em)
-For this course: keep the cognitive locus on the person who uses the tool.
+An assistant recommends a faster route. What evidence would make you reject it?
 
 = Conclusion
 
@@ -626,14 +642,13 @@ For this course: keep the cognitive locus on the person who uses the tool.
 
 == Intelligence Beyond Explicit Reasoning (Part II)
 
-#lead[Which capabilities do our artificial systems actually need?]
+#lead[Which capabilities does the delivery robot need?]
 
-We can take inspiration from regulation, perception, memory, coordination and reasoning.
+It must reach the destination, avoid obstacles and cope with a blocked passage.
 
-- Which principles can we model and reproduce?
-- Which kinds of competence suit the task and environment?
-- What would we need to demonstrate, rather than merely attribute, intelligence?
-- What would consciousness add, and how could we establish it?
+- Which behaviours could arise from feedback alone?
+- When would an internal model help?
+- How would we test whether the robot can adapt to a new building?
 
-#v(0.6em)
-Design decisions start from the capabilities required, not from assuming a complete human-like mind.
+#v(0.55em)
+Who decides whether to abandon the delivery? That is a question about *autonomy*.

@@ -2,13 +2,12 @@
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme
 #import "diagrams.typ": agent-environment
+#import "themes/robotics-diagrams.typ": belval-map
 
 #show: embodied-theme.with([Reasoning Agents], duration: 90)
 
-
-#import "slide-components.typ": lead, caption, pair, card, code
-#let pic(name, height: 7.5cm, width: 100%) = align(center,
-  image("images/T-04/" + name, height: height, width: width, fit: "contain"))
+#import "slide-components.typ": lead, caption, pair, card, code, artwork
+#let pic = artwork.with("T-04")
 
 #title-slide()
 
@@ -16,7 +15,7 @@
 
 == Agents and their Environment (Part I)
 
-#lead[Perception informs action; action changes the environment]
+#lead[How does an action affect the next percept?]
 
 #agent-environment(height: 7cm)
 
@@ -24,15 +23,15 @@
 
 == Agents and their Environment (Part II)
 
-#lead[A compact abstract model]
+#lead[What information reaches the action selector?]
 
 - *Perception* maps an environment state to a percept: $E arrow.r P$.
 - *Action selection* can depend on percept history: $P^* arrow.r A$.
-- A percept describes what is observed, not necessarily the entire world.
+- Two states can yield the same percept. Can the agent distinguish them using earlier percepts?
 
 == Agent Actions
 
-#lead[An action is more than a command name]
+#lead[The robot issued an “open” command. Can it cross the doorway?]
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.6cm, align: top,
   card([Preconditions], [What must hold for the action to be applicable?]),
@@ -41,7 +40,7 @@
 )
 
 #v(0.5em)
-A plan can fail when applicability or expected effects no longer match the world.
+Which observation would justify updating the belief that the door is open?
 
 == Agent Environments
 
@@ -56,7 +55,7 @@ Chess and road driving place different demands on the agent#cite(label("russell2
 
 == Reactive Systems (Part I)
 
-#lead[An ongoing interaction, rather than one input and one output]
+#lead[How long must the system remain responsive?]
 
 #pair(
   card([Functional view], [Compute a result from an input, then return it.]),
@@ -72,12 +71,12 @@ Chess and road driving place different demands on the agent#cite(label("russell2
 
 #align(center)[$ a_t = f(p_t) $]
 
-- No explicit history is consulted by this action-selection model.
-- A stimulus–response rule can produce useful behaviour.
-- Hidden state can make the same percept require different actions.
+Consider the rule “stop if the front sensor reports an obstacle”.
 
-#v(0.3em)
-A thermostat is a simple example; a partially observed task may need more#cite(label("wooldridge2009introduction")).
+The same reading triggers the same action, whether the robot has just stopped or has been waiting for a minute#cite(label("wooldridge2009introduction")).
+
+#v(0.35em)
+What would the agent need to remember to request a detour after a minute?
 
 == Stateful Agents
 
@@ -85,12 +84,12 @@ A thermostat is a simple example; a partially observed task may need more#cite(l
 
 #align(center)[$ i_(t+1) = "next"(i_t, p_t) quad a_t = "act"(i_(t+1)) $]
 
-- Observe a percept.
-- Update an internal representation using state and percept.
-- Select an action from the updated representation.
+- Store the time at which the obstruction first appeared.
+- Reset the timer when the passage clears.
+- If the obstruction persists for a minute, request a detour.
 
 #v(0.3em)
-The next question is *what that internal state should represent*.
+Which two histories now lead to different actions for the *same* reading?
 
 == Intelligent Agent Behaviour
 
@@ -103,7 +102,7 @@ The next question is *what that internal state should represent*.
 )
 
 #v(0.4em)
-These capabilities operate within the environment in which the agent is situated#cite(label("wooldridge1995agents")).
+A robot stops, looks for a detour and warns its peers. Which capability does each step illustrate?#cite(label("wooldridge1995agents"))
 
 = Intentional Systems
 
@@ -144,7 +143,7 @@ A useful abstraction can support design and explanation without copying a human 
 
 == Epistemic and Practical Reasoning
 
-#lead[Two different questions]
+#lead[A robot reports that the door is blocked]
 
 #pair(
   card([Epistemic reasoning], [What should I believe about the world?]),
@@ -152,7 +151,7 @@ A useful abstraction can support design and explanation without copying a human 
 )
 
 #v(0.5em)
-Updating a map and selecting a route are related but distinct activities.
+Is the report still reliable? If so, should we wait or take the longer route?
 
 == Practical Reasoning
 
@@ -189,26 +188,23 @@ Stability avoids reconsidering every choice from scratch#cite(label("bratman1999
 )
 
 #v(0.5em)
-A robot may want to finish a delivery and recharge; it must decide what to pursue now.
+The battery will last for one more trip. Does the robot head for the charger or finish the delivery?
 
 == Intentions (Part III)
 
-#lead[Intended outcomes and expected side effects differ]
+#lead[Does the robot intend every consequence it can foresee?]
 
-I intend to visit the dentist and expect the visit to involve pain.
+#belval-map(door: "blocked", detour: true, height: 5.5cm)
 
-- I intend the visit.
-- I expect the pain.
-- It does not follow that I intend the pain.
+At B, the robot commits to the detour via A and D. It expects to use more energy. Does it intend to do so?
 
-#v(0.4em)
-Intentions are not simply closed under every believed consequence#cite(label("bratman1999intention")).
+#caption[Intentions need not extend to every consequence the agent believes will follow#cite(label("bratman1999intention")).]
 
 == Means–Ends Reasoning
 
 #lead[Relate an objective to actions and the current situation]
 
-#pic("means-ends.svg", height: 8cm)
+#pic("means-ends", "Beliefs, an intention and available actions inform the choice of a plan.", height: 8cm)
 
 #caption[The three inputs of the means–ends architecture#cite(label("wooldridge2009introduction")).]
 
@@ -216,7 +212,7 @@ Intentions are not simply closed under every believed consequence#cite(label("br
 
 #lead[The world need not wait for deliberation]
 
-#pic("reasoning-time.svg", height: 7.5cm)
+#pic("reasoning-time", "The environment can change between observing, planning and acting.", height: 7.5cm)
 
 #caption[An intention or plan may become inappropriate before the first action is executed.]
 
@@ -229,7 +225,7 @@ Intentions are not simply closed under every believed consequence#cite(label("br
 - Reconsider when relevant changes undermine the current commitment.
 
 #v(0.4em)
-Neither “always replan” nor “never replan” is a universal solution.
+If replanning takes longer than the expected wait, what might still justify it?
 
 = Belief, Desire and Intention
 
@@ -248,7 +244,7 @@ BDI makes practical reasoning explicit in the agent architecture#cite(label("rao
 
 == The BDI Model (Part II)
 
-#lead[Beliefs are a situated representation, not infallible knowledge]
+#lead[When should the robot revise its map?]
 
 - Percepts and messages can update the belief base.
 - Information can be incomplete or out of date.
@@ -297,7 +293,7 @@ The body can introduce subgoals whose execution expands the current intention.
 
 #lead[From information to options to commitments]
 
-#pic("bdi-cycle.svg", height: 8cm)
+#pic("bdi-cycle", "Belief revision, option generation, commitment and feedback after action.", height: 8cm)
 
 #caption[Compact view of belief revision, option generation and filtering#cite(label("rao1995bdi")).]
 
@@ -313,33 +309,33 @@ The body can introduce subgoals whose execution expands the current intention.
 
 == Reconsidering Intentions
 
-#lead[Keep commitments useful rather than permanent]
+#lead[Which events justify reconsidering an intention?]
 
 - Drop an intention that has succeeded.
 - Drop or revise one that is no longer achievable.
 - Consider relevant new opportunities without endlessly restarting deliberation.
 
 #v(0.4em)
-Reactivity and stable commitment must coexist#cite(label("rao1995bdi")).
+A blocked door invalidates the plan through B. Should the robot also drop its intention to deliver the parcel?#cite(label("rao1995bdi"))
 
 == BDI: Model and Implementation
 
-#lead[An architecture is not one particular programming language]
+#lead[Where does the implementation store commitments?]
 
 - The intentional stance provides an explanatory viewpoint.
 - A BDI architecture organises state, plans and control.
 - Platforms such as Jason provide programming mechanisms for that organisation#cite(label("bordini2007jason")).
 
 #v(0.4em)
-What a framework calls an “intention” should be checked against its implementation.
+When a plan fails, which part of the stored intention survives?
 
 == From Reasoning Agents to Computational Logic
 
-#lead[Three questions remain]
+#lead[What would it take to justify the decision to change route?]
 
 - How should beliefs, goals and action conditions be represented?
 - Which conclusions can be justified from those representations?
 - Which reasoning procedures can run within the available resources?
 
 #v(0.4em)
-These questions connect agent architectures to *logic and automated reasoning*.
+Suppose the robot believes B–C is blocked. Does it follow that C is unreachable?
