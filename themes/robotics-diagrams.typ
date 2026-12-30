@@ -27,10 +27,10 @@
     route-edge("M514 77 L846 165", blocked: door == "blocked") +
     route-edge("M154 181 L466 270", highlighted: detour) +
     route-edge("M514 270 L846 181", highlighted: detour) +
-    svg-text(305, 110, "2") + svg-text(697, 109, "2") +
-    svg-text(304, 237, "3") + svg-text(703, 238, "3") +
-    svg-rect(619, 108, 15, 21, style: "accent") +
-    svg-text(666, 162, door, style: "small") +
+    svg-text(305, 98, "2") + svg-text(697, 98, "2") +
+    svg-text(304, 263, "3") + svg-text(703, 263, "3") +
+    svg-rect(619, 96, 15, 21, style: "accent") +
+    svg-text(633, 158, door, style: "small") +
     waypoint(130, 173, "A") + waypoint(490, 70, "B") +
     waypoint(870, 173, "C") + waypoint(490, 277, "D") +
     svg-text(130, 232, "Lab", style: "small") +
@@ -201,16 +201,16 @@
 #let subsumption-example(height: 7.2cm) = {
   let behaviour(y, label) = svg-rect(262, y, 326, 64) + svg-text(425, y + 42, label)
   diagram(
-    behaviour(59, "Follow a corridor") +
-    behaviour(205, "Avoid contact") +
+    behaviour(59, "Avoid contact") +
+    behaviour(205, "Wander") +
     svg-rect(766, 205, 188, 64) + svg-text(860, 247, "Drive motors", style: "small") +
-    svg-arrow("M51 91 H259") + svg-text(155, 76, "Direction", style: "small") +
-    svg-arrow("M51 237 H259") + svg-text(155, 222, "Clearance", style: "small") +
+    svg-arrow("M51 91 H259") + svg-text(155, 76, "Proximity", style: "small") +
+    svg-arrow("M51 237 H259") + svg-text(155, 222, "Random choice", style: "small") +
     svg-arrow("M590 237 H763") +
     "<path d='M588 91 H677 V231' fill='none' stroke='#c26411' stroke-width='4' stroke-dasharray='9 5'/>" +
     "<circle cx='677' cy='237' r='14' fill='#f8fafb' stroke='#c26411' stroke-width='4'/><text x='677' y='246' text-anchor='middle' style='font-weight:bold;font-size:23px;'>S</text>" +
-    svg-text(697, 157, "Override", style: "small", anchor: "start") +
-    svg-text(425, 164, "Both layers keep running", style: "small"),
+    svg-text(697, 157, "Turn command", style: "small", anchor: "start") +
+    svg-text(425, 164, "Concurrent layers", style: "small"),
     height: height,
   )
 }

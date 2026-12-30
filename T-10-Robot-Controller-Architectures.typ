@@ -15,7 +15,7 @@
 
 #agent-environment(height: 6.75cm)
 
-#caption[The architecture decides how observations produce commands and how goals, models and memory influence the decision.]
+#caption[Which component transforms the next reading into a wheel command? Can it act while the planner is busy?]
 
 == Two Decisions on Different Timescales
 
@@ -25,7 +25,7 @@
 )
 
 #v(0.5em)
-A single task can require both decisions within the same execution.
+The planner needs a new route. Can the wheels wait for the answer?
 
 == Sense–Plan–Act
 
@@ -40,7 +40,7 @@ A central model supports reasoning across multiple actions. Planning latency and
 
 == Where Deliberation Helps
 
-#lead[What should happen if an obstacle appears while the planner is still searching?]
+#lead[What can the robot rule out before it moves?]
 
 - The robot can look ahead to avoid a route that ends at a blocked door.
 - Explicit action models expose why opening the door must precede crossing it.
@@ -79,11 +79,18 @@ Behaviours can have different activation conditions and propose conflicting comm
 
 == Exercise: Opposing Directions
 
-#lead[The goal suggests $(1,0)$ and obstacle avoidance suggests $(-1,0)$]
+#lead[Two controllers both return zero. Did they make the same decision?]
 
-1. Compute the command under equal-weight fusion.
-2. Pick a command under stop-priority arbitration when clearance is critically low.
-3. Explain how the robot might get moving again.
+#lesson-table((1fr, 1fr, 1.25fr, 1.3fr),
+  table.header([Tick], [Goal], [Avoidance], [Clearance]),
+  [1], [$(1,0)$], [$(-1,0)$], [Critical],
+  [2], [$(1,0)$], [$(-0.6,0)$], [Critical],
+)
+
+#v(0.45em)
+1. Average the two proposed velocities at each tick.
+2. Repeat with a rule that commands a stop whenever clearance is critical.
+3. Which tick lets an observer distinguish the controllers?
 
 == Subsumption
 
@@ -91,16 +98,16 @@ Behaviours can have different activation conditions and propose conflicting comm
 
 - Build layers that implement progressively richer competences.
 - Behaviours can run concurrently in asynchronous modules.
-- Higher layers can inhibit inputs or suppress outputs of lower layers. Lower layers can resume their ordinary role when the override is released.
+- A suppressor replaces an input signal. An inhibitor blocks an output for a limited time#cite(label("brooks1986layered")).
 
 #v(0.45em)
-In Lab 02 a proximity reading of 0.25 triggers avoidance at a threshold of 0.18. Raise it to 0.30. Which skill now controls the wheels?
+In ARGoS3 Lab 02 the highest front reading is 0.25. Which behaviour commands the wheels at threshold 0.18? What changes at 0.30?
 
-== How Subsumption Can Override an Output
+== Suppression at the Motor Controller Input
 
 #subsumption-example()
 
-#caption[S marks output suppression. The upper layer can substitute its command when its override is active. The lower layer continues to run#cite(label("brooks1986layered")).]
+#caption[At S, avoidance replaces the input to the motor controller#cite(label("brooks1986layered")). In Lab 02 the Lua controller implements the priority by pausing the random walk during avoidance.]
 
 = Hybrid Control
 
@@ -131,7 +138,7 @@ The executive needs a definition of success for each skill. Reaching C and dropp
 )
 
 #v(0.45em)
-These responses can run at different rates while cooperating on the same delivery.
+Which layer could keep the robot stopped if the planner took ten seconds to reply?
 
 == Exercise: A Stuck Door at B
 
@@ -151,4 +158,4 @@ These responses can run at different rates while cooperating on the same deliver
 )
 
 #v(0.45em)
-#lead[Which decisions need search, which need immediate feedback, and how should the two communicate?]
+#lead[Which message should the executive send when a door stays blocked?]

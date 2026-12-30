@@ -9,14 +9,14 @@
   Photos: Matteo Magnini, #link("https://github.com/icr-unilu/course-2026-winter-stai/blob/98d81d687bee2248af50d4034c07b7ba51055913/01-artificial-intelligence-101.typ")[STAI · Artificial Intelligence 101]. Cropped for these slides.
 ]
 
-#let robot-photo(filename, height) = block(
+#let robot-photo(filename, height, subject) = block(
   width: 100%, height: height, clip: true, radius: 4pt,
-  image("images/T-07/" + filename, width: 100%, height: 100%, fit: "cover"),
+  image("images/T-07/" + filename, width: 100%, height: 100%, fit: "cover", alt: subject),
 )
 
 #let companion-photo(filename, name, description) = grid(
   columns: (1.1fr, 1fr), gutter: 12pt, align: left + horizon,
-  robot-photo(filename, 4cm),
+  robot-photo(filename, 4cm, name.text),
   [
     #text(weight: "semibold", size: 17pt, name)
     #v(3pt)
@@ -28,7 +28,7 @@
   #grid(
     columns: (1.2fr, 1fr), gutter: 18pt, align: top,
     [
-      #robot-photo(filename, 7.9cm)
+      #robot-photo(filename, 7.9cm, name.text)
       #v(6pt)
       #text(weight: "bold", size: 21pt, name)
       #h(9pt)
@@ -80,7 +80,7 @@
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.55cm, align: top,
   card([Embodiment], [The body determines how the agent can sense and act.]),
-  card([Situatedness], [The agent acquires information and acts in its current environment.]),
+  card([Situatedness], [The meaning of a reading depends on where and when the agent takes it.]),
   card([Autonomy], [The agent can make some decisions without immediate external control.]),
 )
 
@@ -89,11 +89,17 @@ A human may choose the destination while the robot selects how to move#cite(labe
 
 == From World State to Sensor Reading
 
-#lead[Could two different situations give the robot the same reading?]
+#lead[One range reading, two possible worlds]
 
-- The world includes the robot's pose, obstacles and the door's actual condition.
-- The robot receives measurements such as range readings or wheel rotation.
-- It estimates relevant quantities from measurements, prior information and often a history of actions.
+The front sensor reports an obstacle 80 cm away.
+
+#pair(
+  card([At the junction], [The door is closed. The robot can request that it be opened.]),
+  card([In the corridor], [Another robot is waiting ahead. It may move on its own.]),
+)
+
+#v(0.5em)
+Which observation, or which part of the robot’s recent history, could distinguish these situations?
 
 == The Body Changes the Task
 
@@ -107,14 +113,14 @@ A corridor that looks passable on the map may be too narrow for a loaded robot.
 
 == Feedback and Operating Conditions
 
-#lead[Compare the intended motion with the motion actually observed]
+#lead[The wheels have turned once. How far did the robot move?]
 
 - Wheel slip changes the relation between commanded and actual motion.
 - Feedback lets the controller correct some deviations as it moves.
 - The robot's operating conditions specify where its sensing and motion can be expected to work.
 
 #v(0.4em)
-A controller calibrated for a dry floor may need other settings on a slippery surface.
+If both wheels slip, can wheel encoders alone reveal the error?
 
 = A Brief History of Robotics
 
@@ -135,7 +141,7 @@ A controller calibrated for a dry floor may need other settings on a slippery su
     Shakey used a model of its surroundings to plan a sequence of actions#cite(label("nilsson1984shakey")).
   ],
   [
-    #align(center, image("images/T-07/shakey.jpg", height: 8.35cm))
+    #align(center, image("images/T-07/shakey.jpg", height: 7.8cm, alt: "Shakey with a camera mounted above its wheeled base"))
     #v(0.2em)
     #caption[
       Shakey at the Computer History Museum.
@@ -151,13 +157,13 @@ A controller calibrated for a dry floor may need other settings on a slippery su
 
 #braitenberg-vehicles()
 
-#caption[The same light is ahead and to the left. An excitatory link speeds up a wheel. An inhibitory link slows it down.]
+#caption[The left sensor receives more light. Excitation speeds up the connected wheel and inhibition slows it down. Which wheel turns faster in each case?]
 
 == Four Circuits, Four Behaviours
 
 #braitenberg-vehicles(reveal-turn: true)
 
-#caption[The arrows show initial turns. The wiring also changes how speed varies with the light intensity#cite(label("braitenberg1984vehicles")).]
+#caption[The slower wheel lies on the inside of the turn. Vehicles 2b and 3a both turn left. How do their speeds change as they approach the light?#cite(label("braitenberg1984vehicles"))]
 
 == Try It: Braitenberg Playground
 
@@ -177,7 +183,7 @@ The #link("https://www.webandcircuits.com/lab/vehicles/")[*Vehicle Builder Sandb
 #belval-map(height: 5.25cm)
 
 #pair(
-  card([Robot frame], [A range measurement reports a person ahead and to the left.]),
+  card([Robot frame], [An obstacle lies ahead and to the left. The bearing changes when the robot turns.]),
   card([Map frame], [A waypoint identifies the junction regardless of the robot's heading.]),
 )
 
@@ -208,11 +214,11 @@ These estimates use different evidence and may be updated at different rates.
 )
 
 #v(0.5em)
-The delivery objective constrains both decisions. The two decisions need different information and timing.
+If the planner takes another second to respond, which part of the system must still react?
 
 == Where the Next Lectures Start
 
-#lead[At every level, ask what the robot senses, what it can do and how the environment can change.]
+#lead[What changes when other robots use the same corridor?]
 
 - *Planning and navigation* select actions and find a feasible route.
 - *Control and learning* determine how the robot executes a skill and improves it through experience.

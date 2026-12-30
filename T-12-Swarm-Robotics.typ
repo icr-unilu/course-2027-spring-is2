@@ -1,7 +1,7 @@
 #import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme, lesson-table
-#import "slide-components.typ": lead, caption, pair, card
+#import "slide-components.typ": lead, caption, pair, card, commons-photo
 #import "diagrams.typ": agent-environment
 #import "themes/robotics-diagrams.typ": belval-map, double-bridge, retrieval-controller
 
@@ -15,7 +15,7 @@
 
 #belval-map(height: 6.6cm, door: "open")
 
-#caption[Each robot can choose a route. The group also needs to manage shared corridors and avoid bottlenecks.]
+#caption[All twelve robots choose the cheaper route through B. Can sending some of them through D shorten the last delivery?]
 
 == Coordination Through Local Interactions
 
@@ -25,14 +25,17 @@
 
 == What Makes It Swarm Robotics?
 
-#lead[Can the fleet coordinate when each robot sees only its surroundings?]
+#lead[Where does the coordination come from?]
 
-- Each robot makes decisions using locally available information.
-- Coordination emerges through repeated interactions with neighbours and the environment.
-- The designer evaluates the behaviour of the group as well as that of each robot.
+#grid(columns: (1.1fr, 1fr), gutter: 1.1cm, align: horizon,
+  commons-photo("T-12/kilobots", "A researcher setting up a group of Kilobots on a tabletop",
+    "Playing_with_Kilobots.jpg", "QuarkyTale", height: 6.35cm, share-alike: true),
+  [
+    Each Kilobot acts locally. Interactions can produce a pattern across the group#cite(label("brambilla2013swarm"))#cite(label("roli2019swarm")).
 
-#v(0.5em)
-Robot swarms can be evaluated for robustness, scalability and flexibility#cite(label("brambilla2013swarm"))#cite(label("roli2019swarm")).
+    How would you test *scalability*? What could you remove to test *robustness*?
+  ],
+)
 
 == Why Add More Robots?
 
@@ -43,7 +46,7 @@ Robot swarms can be evaluated for robustness, scalability and flexibility#cite(l
 )
 
 #v(0.5em)
-A group can deliver more objects per minute while delivering fewer objects per robot-minute.
+Four robots deliver 8 parcels per minute. Eight deliver 12. What happened to throughput per robot?
 
 = Stigmergy and Self-Organisation
 
@@ -55,7 +58,7 @@ A group can deliver more objects per minute while delivering fewer objects per r
 )
 
 #v(0.5em)
-A shared mark can persist after the robot that wrote it has left.
+If the robots never meet, can the first still influence the second?
 
 == Ant Foraging: The Double Bridge
 
@@ -102,7 +105,7 @@ Early variation gets amplified. With equal branches, an initial fluctuation can 
 
 == How Could the Queue Recruit More Robots?
 
-#lead[The stimulus and the response are local. The number of active robots is a group outcome.]#cite(label("bonabeau1998thresholds"))
+#lead[How many idle robots will start working?]#cite(label("bonabeau1998thresholds"))
 
 - In response-threshold models of insect colonies, a task has an associated stimulus.
 - An individual with a lower threshold is more likely to respond at the same stimulus level.
@@ -170,7 +173,7 @@ Changing the physical capabilities changes which robots can take over each task#
 
 == Exercise: Test the Delivery Swarm
 
-#lead[The approach to the drop-off point can narrow to a single lane]
+#lead[Only one robot can enter the drop-off lane at a time]
 
 1. Give each robot a local rule for deciding when to enter or wait.
 2. Name the observation the rule requires. Explain how the robot obtains it.
@@ -178,7 +181,7 @@ Changing the physical capabilities changes which robots can take over each task#
 
 == From Local Rules to Evidence
 
-#lead[Which parts of the biological mechanism survived the translation to a robot controller?]
+#lead[If one route dominates, did the robots actually need trail sensing?]
 
 - Specify what each robot senses, what it can do and what information it can share.
 - Identify the collective outcome and the feedback that could produce it.

@@ -1,7 +1,7 @@
 #import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme, lesson-table
-#import "slide-components.typ": lead, caption, pair, card
+#import "slide-components.typ": lead, caption, pair, card, commons-photo
 #import "themes/robotics-diagrams.typ": belval-map, rrt-step, exploration-map, pose-comparison
 
 #show: embodied-theme.with([Navigation and Search], duration: 90)
@@ -21,7 +21,7 @@
 )
 
 #v(0.45em)
-The available information determines which of these problems must be solved#cite(label("roli2019navigation")).
+If the destination stays fixed but the map changes, which answers must we recompute?#cite(label("roli2019navigation"))
 
 == Localisation and Drift
 
@@ -35,12 +35,22 @@ Two similar junctions can match the same observation. A history of measurements 
 
 == An Odometer on Six Legs
 
-#lead[How far from the feeder should a desert ant start searching for its nest?]
+#lead[How does a desert ant estimate the distance back to its nest?]
 
-#align(center)[#image("images/T-09/ant-odometer.svg", width: 82%, alt: "Short strides give an early search, normal strides the expected search, and long strides a late search")]
-#caption[After training, researchers altered the ants’ stride length for the return trip. Schematic search positions#cite(label("wittlinger2006odometer")).]
+#grid(columns: (0.95fr, 1.55fr), gutter: 0.9cm, align: horizon,
+  [
+    #commons-photo("T-09/cataglyphis", "An ant of the genus Cataglyphis",
+      "Cataglyphis_species_Ant_(50840983917).jpg", "gailhampshire", height: 4.65cm)
+  ],
+  [
+    #image("images/T-09/ant-odometer.svg", width: 100%,
+      alt: "Shortening the stride shifts the search nearer to the feeder. Lengthening it shifts the search further away.")
+    #caption[Researchers changed stride length for the return trip. The drawing shows where the ants searched#cite(label("wittlinger2006odometer")).]
+  ],
+)
 
-A robot calibrated for one wheel diameter would also misjudge distance after a wheel change. Which independent observation could correct its estimate?
+#v(0.3em)
+Larger wheels, same encoder calibration. Will the robot overestimate or underestimate the distance travelled?
 
 == Representing the Robot's Pose
 
@@ -64,12 +74,12 @@ A robot calibrated for one wheel diameter would also misjudge distance after a w
 
 == Debrief: An Ambiguous Junction
 
-#lead[One normalisation step turns two weights into a belief about location]
+#lead[How strongly does the observation favour B?]
 
 #align(center)[$ w_B = 0.60 times 0.80 = 0.48 quad w_D = 0.40 times 0.20 = 0.08 $]
 #align(center)[$ P(B | "feature") = 0.48 / 0.56 = 6/7 quad P(D | "feature") = 1/7 $]
 
-Which numbers would you re-estimate if a second door-shaped feature had appeared at D?
+If this feature became equally likely at B and D, would the scan change the prior?
 
 == When the Map Is Also Unknown
 
@@ -112,7 +122,7 @@ The route graph contains cycles. A search that repeatedly generates A → B → 
 )
 
 #v(0.4em)
-A graph contains repeated states. Keep track of visits and, for cost-based search, update the best known cost when a cheaper path is found#cite(label("russell2021aima")).
+Different paths can reach the same state. Cost-based search must retain the cheaper route#cite(label("russell2021aima")).
 
 == When Does a Route Count as a Solution?
 
@@ -127,17 +137,25 @@ Breadth-first search finds a route with the fewest moves. This also minimises co
 
 == Exercise: Which Route Is Returned?
 
-#lead[At A, visit D before B for BFS and DFS. At D, consider C before A]
+#grid(columns: (1fr, 1fr), gutter: 0.8cm, align: horizon,
+  [
+    #belval-map(door: "open", height: 4.25cm)
+    #lesson-table((1fr, 1fr, 1fr, 1fr, 1fr),
+      table.header([$n$], [A], [B], [C], [D]),
+      [$h(n)$], [3], [2], [0], [1.5],
+    )
+  ],
+  [
+    #lead[Search from A to C]
 
-#lesson-table((1fr, 1fr, 1fr, 1fr, 1fr),
-  table.header([Waypoint], [A], [B], [C], [D]),
-  [$h(n)$], [3], [2], [0], [1.5],
+    Try BFS, DFS and uniform-cost search, or compare greedy best-first with A\*.
+
+    For BFS and DFS, visit D before B. At D, visit C before returning to A.
+  ],
 )
 
-#v(0.45em)
-1. In pairs, trace breadth-first, depth-first and uniform-cost search, or trace greedy best-first and A\*.
-2. Write the frontier after each expansion. Stop when C is selected.
-3. Compare the returned route, its number of moves and its total cost.
+#v(0.4em)
+Record the frontier after each expansion. Stop when you remove C. Which route did you find, and at what cost?
 
 == The Same Graph, Different Outcomes
 
@@ -157,7 +175,7 @@ Both routes have two moves. Breadth-first search minimises the number of moves. 
 
 #lesson-table((1.25fr, 1.95fr, 1.9fr),
   table.header([Expanded], [Frontier after expansion], [Priority values]),
-  [A], [B, D], [$f(B)=2+2=4$, $f(D)=3+1.5=4.5$],
+  [A], [B, D], [$f(B)=4$, $f(D)=4.5$],
   [B], [C, D], [$f(C)=4+0=4$, $f(D)=4.5$],
 )
 
@@ -234,15 +252,17 @@ Smaller cells capture narrower passages and increase the number of states. Robot
 
 == Exercise: Which Frontier Should the Robot Visit?
 
-#lead[On the previous map, compare A and B using four-neighbour moves through known free cells]
+#lead[Is the nearest frontier the best place to take the next scan?]
 
-1. Count the shortest route in moves from R to each candidate frontier.
-2. Suppose the robot expects to see more of the unknown area from A. What could justify going there first?
-3. When the robot reaches its chosen frontier, which parts of the map and route might it update?
+#exploration-map(height: 6.05cm)
+
+1. Count horizontal and vertical moves from R to A and B through free cells.
+2. A scan at A may reveal more cells. How much extra travel would that cost?
+3. Which part of the route might change after the scan?
 
 == From a Route to a Controller
 
-#lead[Which decisions belong in the route planner, and which need immediate feedback from the robot?]
+#lead[What happens if the shortest route becomes unsafe?]
 
 - Localise the robot and choose a representation that captures the relevant constraints.
 - Search for a route under that representation and check motion feasibility.

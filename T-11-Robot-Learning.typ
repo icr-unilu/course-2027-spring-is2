@@ -15,7 +15,7 @@
 
 #agent-environment(height: 6.7cm)
 
-#caption[Experience from the loop can be used to improve a component, from perception to action selection.]
+#caption[The robot missed the dock. Did it misidentify the dock, mispredict its motion or choose the wrong action?]
 
 == What Changes With Experience?
 
@@ -48,7 +48,7 @@ Demonstrations can also provide labelled actions for learning a policy.
 )
 
 #v(0.55em)
-#lead[Which docking demonstrations would you collect besides successful approaches?]#cite(label("ross2011imitation"))
+#lead[Who demonstrates how to recover from a poor approach?]#cite(label("ross2011imitation"))
 
 = Reinforcement Learning
 
@@ -56,7 +56,7 @@ Demonstrations can also provide labelled actions for learning a policy.
 
 #belval-map(door: "open", height: 5.7cm)
 
-#caption[For the learning example, the 2 and 3 are route-planning costs. We specify environment rewards separately.]
+#caption[Edge labels give travel costs. If a learning agent only pays per move, will it prefer the same route as the planner?]
 
 == An Episodic Decision Model
 
@@ -77,11 +77,11 @@ In a *Markov decision process (MDP)*, the current state and action determine the
 )
 
 #v(0.5em)
-The features given to a policy determine what distinctions it can make.
+If the door can close, is the waypoint alone still a Markov state?
 
 == Policy, Reward and Return
 
-#lead[The policy specifies action selection. Return evaluates outcomes over time]
+#lead[Does a reward per move capture travel cost?]
 
 - A deterministic policy $pi(s)$ chooses an action. A stochastic policy assigns probabilities to actions.
 - The toy robot receives $-0.1$ per move and $+1$ for successful docking. Successful docking ends the episode.
@@ -93,7 +93,7 @@ The features given to a policy determine what distinctions it can make.
 
 #delivery-episode()
 
-#caption[Each arrow shows the action and the reward it produces. Reaching C still leaves the docking action to be taken.]
+#caption[Both routes take two moves and a docking action. With the same rewards and discount, what incentive does the agent have to prefer B over D?]
 
 == What Does Q Represent?
 
@@ -104,7 +104,7 @@ The features given to a policy determine what distinctions it can make.
 - The expected return depends on both the action and what happens afterwards.
 
 #v(0.45em)
-$Q^*(s,a)$ uses optimal subsequent decisions. A greedy policy selects a legal action with the largest optimal action value#cite(label("sutton2018reinforcement")).
+A greedy policy maximises its current estimate of $Q$. It is optimal if those estimates equal $Q^*$#cite(label("sutton2018reinforcement")).
 
 = Learning From Experience
 
@@ -151,23 +151,33 @@ For successful docking, the target is $y=+1$.
 
 = Evaluation and Transfer
 
-== Why Train in Simulation?
+== Generalisation and Transfer
 
-#pair(
-  card([What it buys], [Repeat trials under controlled conditions and vary scenarios without wearing the hardware.]),
-  card([What may differ], [Wheel friction, sensor noise, latency and physical contact can differ from the real robot.]),
+#lead[Would the same policy follow a track it has never seen?]
+
+#grid(columns: (1fr, 1fr), column-gutter: 0.8cm, row-gutter: 0.42em, align: center,
+  [*Training circuit*], [*Test circuit*],
+  image("images/T-11/circuit-learning.png", height: 4.6cm, width: 100%, fit: "contain",
+    alt: "An ARGoS foot-bot in an arena with a regular black track"),
+  image("images/T-11/circuit-test.png", height: 4.6cm, width: 100%, fit: "contain",
+    alt: "The test track has irregular hand-drawn bends"),
 )
 
-#v(0.55em)
-*Domain randomisation* varies selected simulator parameters during training. Real-world evaluation tests how well the resulting policy transfers#cite(label("tobin2017randomization")).
+#caption[Matteo Magnini, _Q-learning in Lua_, 2020, figs. 1–2. Both arenas are simulated in ARGoS.]
+
+*Domain randomisation* varies conditions during training#cite(label("tobin2017randomization")). A new track tests generalisation in simulation. What still needs a physical robot?
 
 == What Counts as an Improvement?
 
-#lead[Would you use a faster policy if it also increased collision frequency?]
+#lead[Would you accept a faster policy if it collided more often?]
 
-- Compare against a baseline, such as a hand-designed docking controller.
-- Use held-out starting positions and conditions. Repeat across episodes and, when the method is stochastic, across training seeds.
-- Report delivery success, collision or intervention rate, and time to successful delivery separately.
+In ARGoS3 Lab 03, freeze the learned Q-table. Run it and the hand-coded controller from the same starting poses.
+
+- Compare distance travelled and the fraction of ticks with a blocked front.
+- Repeat training with different seeds. Reserve unseen poses for evaluation.
+
+#v(0.35em)
+Does a high proximity reading establish that a collision occurred?
 
 == Planning, Control and Learning at Belval
 
@@ -178,4 +188,4 @@ For successful docking, the target is $y=+1$.
 )
 
 #v(0.5em)
-#lead[For each learned component, specify its inputs, where it acts in the controller and how improvement is measured.]
+#lead[Which reward would make the cheaper route preferable when both take two moves?]

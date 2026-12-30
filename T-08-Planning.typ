@@ -36,7 +36,7 @@ A plan is valid when every step is applicable and the final state satisfies the 
 )
 
 #v(0.55em)
-The controller will have to check how well these assumptions hold during execution#cite(label("russell2021aima")).
+Another robot closes the door while we approach. Which assumption fails?#cite(label("russell2021aima"))
 
 == Three Levels of Planning
 
@@ -47,7 +47,7 @@ The controller will have to check how well these assumptions hold during executi
 )
 
 #v(0.55em)
-The choice of state and action depends on the level at which we are planning#cite(label("lavalle2006planning")).
+“Go to C” can be one action in a task plan. What must a motion planner compute to realise it?#cite(label("lavalle2006planning"))
 
 = Planning as Search
 
@@ -76,11 +76,11 @@ A consistent heuristic satisfies $h(n) <= c(n,n') + h(n')$ and $h("goal")=0$. Wi
 #lesson-table((1.7fr, 1fr, 1fr, 1fr),
   table.header([Frontier], [$g$], [$h$], [$f$]),
   [B via A], [2], [2], [4],
-  [D via A], [3], [2], [5],
+  [D via A], [3], [1.5], [4.5],
 )
 
 #v(0.4em)
-Expand B and insert C with $g=4$ and $h=0$. Pop C next. The route is A → B → C with cost 4.
+Expanding B puts C on the frontier with $g=4$ and $h=0$. C comes out before D. The route via B costs 4. Would choosing the smallest $h$ alone have worked?
 
 = Symbolic Action Models
 
@@ -94,7 +94,7 @@ Expand B and insert C with $g=4$ and $h=0$. Pop C next. The route is A → B →
 )
 
 #v(0.45em)
-A state can encode several relevant facts together.
+At the same waypoint B, #raw("MoveBC") may be applicable in one state and impossible in another.
 
 == STRIPS: Preconditions and Effects
 
@@ -140,11 +140,11 @@ These are grounded actions for the Belval instance. #raw("Delivered") abbreviate
 
 == Reading a PDDL Action
 
-#lead[The Planning Domain Definition Language separates the domain from the problem instance]
+#lead[One action schema describes moves between many pairs of waypoints]
 
 #code[#raw("(:action move\n :parameters (?from ?to)\n :precondition (and (at ?from) (passable ?from ?to))\n :effect (and (not (at ?from)) (at ?to)))", block: true)]
 
-The domain defines predicates and action schemas. The problem supplies objects, initial facts and a goal#cite(label("mcdermott1998pddl")).
+In the Planning Domain Definition Language, the domain defines the action schema. The problem supplies the objects, initial facts and goal#cite(label("mcdermott1998pddl")).
 
 == Try It: A Route Query in tuProlog
 
@@ -164,18 +164,18 @@ In the #link("https://tuprolog.github.io/2p-kt/web-ide/")[*tuProlog Web IDE*], r
 
 #belval-map(door: "blocked")
 
-#caption[The old plan has lost a relevant assumption. The robot now needs a route from B.]
+#caption[The robot discovers the blockage at B. How much does that late discovery cost compared with knowing about it at A?]
 
-== Monitor, Update, Replan
+== Replanning After a Late Warning
 
-#lead[What should the robot do when the door stays shut?]
+#lead[The starting point for replanning is B]
 
-- *Monitor:* check that the next step is applicable and that executed steps have the expected outcome.
-- *Update:* record the current location and that crossing B–C is unavailable.
-- *Replan:* from B, travel back through A and D to C, then drop the parcel.
+#belval-map(door: "blocked", detour: true, height: 5.65cm)
 
-#v(0.45em)
-#belval-map(door: "blocked", detour: true, height: 4.35cm)
+At B, the robot removes B–C from its map. Returning via A and D costs *8*.
+
+#v(0.25em)
+Total cost is *10*. An early warning at A would have reduced it to *6*.
 
 == Sequence, Replanning or Policy?
 
@@ -191,7 +191,7 @@ A closed-loop motion controller still executes each movement.
 
 == Planning Decisions at Belval
 
-#lead[How does the robot find and follow a feasible route for the next move in its plan?]
+#lead[Does reaching C prove that the parcel was delivered?]
 
 - Formulate the goal as delivered cargo, and represent the relevant state.
 - Search the route graph and model door operations that change access.
