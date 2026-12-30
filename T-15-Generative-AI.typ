@@ -9,11 +9,13 @@
 
 #show: embodied-theme.with([Generative AI])
 
+#let generation = json("data/examples.json").generation
+
 #title-slide()
 
 = Models That Generate Content
 
-== What Happened at the Door?
+== Reporting an Obstruction at Belval
 
 #belval-map(door: "blocked", height: 6.1cm)
 
@@ -21,16 +23,16 @@
 
 == From Events to a Report
 
-#lead[What can we tell the operator from these three records?]
+#lead[The event log constrains the contents of the report]
 
 #incident-log
 
 #v(0.5em)
-Which record identifies the cause of the obstruction? Which records would you need to estimate the delay?
+The records establish the order and timing of events. They contain no observation of the cause or the route eventually taken.
 
 == Generative AI (Part I)
 
-#lead[Which details did the generator add?]
+#lead[A generated image is one possible interpretation of a description]
 
 #grid(columns: (1.22fr, 1fr), gutter: 1.05cm, align: horizon,
   [
@@ -44,13 +46,13 @@ Which record identifies the cause of the obstruction? Which records would you ne
 
     A generator can render the incident as text, an image or a spoken report.
 
-    Would you mention the *boxes* in the report? Why?
+    The *boxes* appear only in the generated image. Treating them as evidence would add an unsupported cause to the report.
   ],
 )
 
 == Generative AI (Part II)
 
-#lead[How does the model produce a sample?]
+#lead[Two families of generative models]
 
 #pair(
   card([Autoregressive models], [Build a sequence one token at a time, conditioned on the prefix.]),
@@ -61,8 +63,6 @@ Which record identifies the cause of the obstruction? Which records would you ne
 We focus on autoregressive text generation for the incident report.
 
 == Foundation Models and LLMs
-
-#lead[Which part of the application checks the report?]
 
 - A *foundation model* is trained for reuse across a range of downstream tasks.
 - A *large language model* (LLM) learns patterns in token sequences. Some models also accept images or audio.
@@ -82,11 +82,11 @@ The same pre-trained LLM can support summarisation, extraction and question answ
 - The *context window* limits the sequence the model can process in one call.
 
 #v(0.5em)
-If the log doubles in length, will the request still fit? Count instructions, evidence and the space reserved for the answer.
+A request for a long log needs room for the instructions, the evidence and the tokens generated in response.
 
 == Attention
 
-#lead[Which robot does “it” refer to?]
+#lead[Representing a pronoun in context]
 
 #code[
 ```text
@@ -96,7 +96,7 @@ It resumed delivery three minutes later.
 ]
 
 #v(0.5em)
-Self-attention combines information from token positions using context-dependent weights. In a causal decoder, each position can attend only to itself and earlier positions#cite(label("vaswani2017attention")).
+In a causal decoder, the representation of “It” can depend on both R07 and R12. Self-attention forms weighted sums of values from the current and preceding positions. The weights alone do not establish which robot resumed delivery.
 
 == From Scores to Text (Part I)
 
@@ -109,17 +109,17 @@ The model scores the next token. Append the selected token and repeat until a st
 
 == From Scores to Text (Part II)
 
-#lead[Decoding changes which continuations are likely]
+#lead[Temperature rescales the distribution before sampling]
 
-#lesson-table((1.45fr, 1fr),
-  table.header([Candidate continuation after “R07”], [Illustrative probability]),
-  [stopped], [0.60],
-  [waited], [0.30],
-  [turned], [0.10],
+#align(center)[$ p_i (T) = p_i^(1/T) / (sum_j p_j^(1/T)), quad T > 0 $]
+
+#lesson-table((1.45fr, 1fr, 1fr),
+  table.header([Next token after “R07”], [$T=1$], [$T=0.5$]),
+  ..generation.table.flatten(),
 )
 
-#v(0.4em)
-Greedy decoding selects “stopped”. Sampling from this distribution gives a 40% chance of choosing another word. What happens as we lower the temperature?
+#v(0.35em)
+In this three-token example $p_i$ denotes the probability at $T=1$. At $T=0.5$ the probabilities are squared and normalised. Greedy decoding always selects “stopped”.
 
 == Training, Adaptation and Use
 
@@ -138,7 +138,7 @@ Examples in a prompt can steer the current response without an update to model w
 
 == Prompt Templates
 
-#lead[What information must the incident report preserve?]
+#lead[Separate the task, variable evidence and required output fields]
 
 #code[
 ```text
@@ -173,19 +173,19 @@ For this report, retrieve E41–E43. The record IDs let the operator check the c
 )
 
 #v(0.5em)
-Inspect the retrieved records first. Which failure could we fix by improving retrieval alone?
+Check whether E43 reached the model before changing the prompt. A retriever can recover a missing event, but cannot supply a cause that nobody recorded.
 
 == Using Tools
 
-#lead[How long after the first report did delivery resume?]
+#lead[Computing the interval between two recorded events]
 
 #pair(
-  card([Model], [Maps “how long between the blockage and resumption?” to an elapsed-time query.]),
+  card([Model], [Selects the elapsed-time operation and identifies the events to compare.]),
   card([Tool], [Looks up the timestamps, checks the event types and subtracts the times.]),
 )
 
 #v(0.5em)
-The timestamps in E41 and E43 are *three minutes apart*. The door might still be blocked if the robot took a detour.
+E41 and E43 are *#generation.seconds seconds apart*. Delivery may have resumed via a detour while the door was still blocked.
 
 == From Application to Agent
 
@@ -199,7 +199,7 @@ The timestamps in E41 and E43 are *three minutes apart*. The door might still be
 
 == When a Fluent Answer Is Wrong
 
-#lead[Which claim would you keep in the incident report?]
+#lead[A claim can be plausible and still lack supporting evidence]
 
 #pair(
   card([Supported], [R07 requested a reroute at 14:28.]),
@@ -207,7 +207,7 @@ The timestamps in E41 and E43 are *three minutes apart*. The door might still be
 )
 
 #v(0.5em)
-A failed sensor and a stack of boxes are competing hypotheses. Which additional observation could distinguish them?
+The second claim needs separate evidence, such as a diagnostic trace from the door controller. A reroute request alone cannot establish a sensor failure.
 
 == Evaluate Against a Task
 
@@ -231,9 +231,7 @@ Use cases with complete logs, missing events and conflicting records.
 #v(0.5em)
 Use ordinary code for timestamp arithmetic, schema validation and exact ID checks.
 
-== Exercise: Which Claims Survive the Logs?
-
-#lead[Which claims can the operator verify?]
+== Exercise: Checking Claims Against Events
 
 #incident-log
 
@@ -256,15 +254,13 @@ For each claim, cite an event, give the calculation or identify the missing evid
 )
 
 #v(0.4em)
-What should the report say about the delay if E43 is missing?
+With E43 missing, the time of resumption is unknown. A reroute request is insufficient evidence of movement.
 
-== What Makes the Report Usable?
-
-#lead[What would you send to the operator?]
+== Incident Report With Event References
 
 #quote(block: true)[
   R07 reported the B–C passage blocked at 14:26 (E41) and requested a reroute at 14:28 (E42). Delivery resumed at 14:29 (E43). The log gives neither the cause nor the route taken.
 ]
 
 #v(0.35em)
-Which checks could an application perform automatically before releasing this text?
+The client can verify event identifiers and timestamps directly. Checking a causal claim requires evidence that distinguishes competing explanations.

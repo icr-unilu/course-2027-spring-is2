@@ -19,7 +19,6 @@ This policy covers its use in:
 - reading, writing and references;
 - figures, tables and presentation material.
 
-
 == Cognitive locus
 
 #lead[Critical thinking]
@@ -34,14 +33,13 @@ You must retain control over:
 
 #v(0.5em)
 You must be able to explain and defend what you submit.\
-Could you reproduce the result and explain why the test is appropriate?
+This includes reproducing the result and justifying the test you chose.
 
+== Delegation and cognitive surrender
 
-== Autopilot and cognitive surrender
+#lead[The author remains responsible for the decision]
 
-#lead[Who made the decision?]
-
-- *Autopilot* means accepting an output you have not understood and checked.
+- Inspect and test proposed solutions before incorporating them into your work.
 - *Cognitive surrender* means giving the tool the decision itself.
 - If the model proposes an architecture, explain which requirement it satisfies and which test could show it fails.
 
@@ -66,7 +64,6 @@ Include a clearly labelled _GenAI use disclosure_ in the project report.
 #v(0.4em)
 If you used no GenAI assistance, state this explicitly. \
 A disclosure does not make an otherwise improper use acceptable.
-
 
 == Example of a useful disclosure
 
@@ -101,7 +98,6 @@ A disclosure does not make an otherwise improper use acceptable.
     - Test normal cases, edge cases and invalid inputs.
     - Revise the implementation and explain the final choices.
 
-
 == Appropriate use (Part II)
 
 #lead[Text summarisation and rewriting]
@@ -128,7 +124,6 @@ You may ask a tool to turn an outline or bullet list into readable prose:
 #v(0.5em)
 Disclose the writing assistance and identify the affected sections.
 
-
 == Appropriate use (Part IV)
 
 #lead[Ask for a precise reference, then check it yourself]
@@ -139,7 +134,7 @@ Disclose the writing assistance and identify the affected sections.
 
 == Improper use (Part I)
 
-#lead[Which parts of this submission can you verify?]
+#lead[Evidence for the claims in a report]
 
 - A bibliography contains a paper no team member has opened.
 - A team submits code nobody can explain or test.
