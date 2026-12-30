@@ -1,7 +1,7 @@
 #import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme
-#import "slide-components.typ": lead, caption, pair, card
+#import "slide-components.typ": lead, caption, pair, card, artwork
 #import "themes/robotics-diagrams.typ": belval-map, double-bridge
 
 #show: embodied-theme.with([Complex Systems Science 101], duration: 55)
@@ -10,9 +10,7 @@
 // Use the opening, the two-scale comparison and the Belval queue example.
 // Then focus on Logistic Map I–III, Sensitivity to Initial Conditions and Entropy.
 // Use the remaining slides when this deck has a full 90-minute meeting.
-#let plot(name, alt, width: 76%) = align(center,
-  image("images/T-13/" + name + ".svg", width: width, alt: alt),
-)
+#let plot = artwork.with("T-13")
 
 #title-slide()
 
@@ -26,7 +24,7 @@
 
 == Why Does One Trail Dominate?
 
-#lead[Why do ants converge on one route?]
+#lead[If the two branches were equally long, would traffic split evenly?]
 
 #double-bridge(height: 5.2cm)
 
@@ -52,7 +50,7 @@ Measure the macro pattern as the fraction of crossings on each branch over time.
 )
 
 #v(0.5em)
-A complicated gearbox can be studied part by part. To explain this *emergent* queue, measure how arrivals interact at the single-lane passage#cite(label("anderson1972more")).
+No individual rule mentions a queue. To explain how one *emerges*, compare the arrival rate at B with the number of robots that can pass per minute#cite(label("anderson1972more")).
 
 == Self-Organisation
 
@@ -76,7 +74,7 @@ On symmetric branches, early fluctuations can be amplified. Compare independent 
     #caption[Starlings in Denmark. #link("https://commons.wikimedia.org/wiki/File:Sort_sol_pdfnet.jpg")[Tommy Hansen / PDFnet], public domain.]
   ],
   [
-    The photo shows a collective pattern. Several local rules could produce it.
+    Suppose each bird responds to its six nearest neighbours. What alternative rule might produce a similar silhouette?
 
     #v(0.45em)
     Track individual positions as the flock spreads. Compare a fixed interaction radius with a fixed number of neighbours#cite(label("ballerini2008flock")).
@@ -99,22 +97,22 @@ On symmetric branches, early fluctuations can be amplified. Compare independent 
 
 == When Does a Queue Grow?
 
-#lead[Three robots are waiting at B. Two arrive and one passes.]
+#lead[Three robots wait at B. Two arrive and the door admits one.]
 
 #align(center)[$ q_(t+1) = max(0, q_t + a_t - d_t) $]
 
-- $q_t$, $a_t$ and $d_t$ are the queue size, arrivals and departures in this interval.
+- $q_t$ robots are waiting. During the interval $a_t$ arrive and at most $d_t$ can pass.
 - The next queue size is $3 + 2 - 1 = 4$.
 - If the gap persists, the queue keeps growing in this model.
 
 #v(0.4em)
-A fleet that redirects new arrivals to D would change the update rule.
+Divert one arrival per interval to D. Does the queue at B shrink, or merely stop growing?
 
 == Logistic Map (Part I)
 
 #lead[A single nonlinear rule can produce several kinds of behaviour]
 
-#align(center)[$ x_(t+1) = r x_t (1 - x_t), quad 0 <= x_t <= 1 $]
+#align(center)[$ x_(t+1) = r x_t (1 - x_t), quad 0 <= x_t <= 1, quad 0 <= r <= 4 $]
 
 - Read $x_t$ as a normalised population in a toy model.
 - The factor $(1 - x_t)$ limits growth as population increases.
@@ -132,7 +130,7 @@ A fixed point $x^*$ satisfies $f(x^*) = x^*$. Perturb it and iterate again.
 )
 
 #v(0.5em)
-At $r=2$, $x^*=0.5$. The preceding trajectory approaches it from below.
+At $r=2$, both $0$ and $0.5$ are fixed points. Starting at $0.25$, which one do we approach?
 
 == Logistic Map (Part III)
 
@@ -140,7 +138,7 @@ At $r=2$, $x^*=0.5$. The preceding trajectory approaches it from below.
 
 #plot("logistic-trajectories", "Logistic map: convergence at r=2.8, a period-two cycle at r=3.2 and irregular dynamics at r=3.9", width: 90%)
 
-#caption[Same initial state $x_0=0.23$. After 40 update steps, show the next 25 states for each parameter.]
+#caption[All three runs start at $x_0=0.23$. The plots show steps 40–64. Which trajectories revisit the same values?]
 
 == Sensitivity to Initial Conditions
 
@@ -148,7 +146,7 @@ At $r=2$, $x^*=0.5$. The preceding trajectory approaches it from below.
 
 #plot("logistic-sensitivity", "Overlaid traces for two nearby initial states at r=3.9", width: 76%)
 
-#caption[$r=3.9$, $x_0=0.23$ and $x'_0=0.230001$. Both curves follow the same update rule.]
+#caption[$r=3.9$, $x_0=0.23$ and $x'_0=0.230001$. At which step can you first distinguish the two curves at this scale?]
 
 == Bifurcations
 
@@ -163,7 +161,7 @@ At $r=2$, $x^*=0.5$. The preceding trajectory approaches it from below.
 #lead[Initial behaviour and long-run behaviour answer different questions]
 
 - A *transient* is the behaviour before the trajectory settles into its sustained regime.
-- A fixed point and a stable cycle are two examples of attractors.
+- An attracting fixed point and an attracting cycle are examples of *attractors*.
 - In a finite simulation, the chosen warm-up and observation window affect the estimate.
 
 = Boolean Networks
@@ -191,15 +189,18 @@ For a finite deterministic network, some state eventually repeats. From that poi
 
 == Does a Perturbation Spread?
 
-#lead[Compare two copies with one initial bit changed]
+#lead[How many bits differ at each step?]
 
-#pair(
-  card([Healing], [The two trajectories return to the same global state.]),
-  card([Spreading], [A local difference starts affecting additional nodes.]),
+#table(columns: (1.35fr, 1fr, 1fr, 1fr), inset: 9pt,
+  stroke: (x: none, y: 0.6pt + rgb("#d1dcde")),
+  table.header([*Step*], [*Reference*], [*Perturbed*], [*Distance*]),
+  [Initial], [$(0,0)$], [$(1,0)$], [1 bit],
+  [First update], [$(0,0)$], [$(1,1)$], [2 bits],
+  [Second update], [$(0,0)$], [$(1,1)$], [2 bits],
 )
 
 #v(0.5em)
-In the exercise, $(0,0)$ stays put and $(1,0)$ becomes $(1,1)$. The distance grows from one bit to two and then stays there.
+The perturbation *spreads* to B, then persists. Under which replacement rule would the two copies return to the same state?
 
 == Order, Sensitivity and Criticality
 
@@ -207,7 +208,7 @@ In the exercise, $(0,0)$ stays put and $(1,0)$ becomes $(1,1)$. The distance gro
 
 - Input connectivity limits which nodes a change can reach.
 - Boolean functions determine whether an altered input changes the output.
-- A transition between typical decay and growth is a property of a specified ensemble and limit.
+- To study a transition between decay and growth, vary connectivity across many networks and initial states.
 
 #v(0.5em)
 A single irregular trajectory is insufficient evidence of criticality. Compare sizes and parameter values before interpreting a simulation.
@@ -238,7 +239,7 @@ This measure describes a distribution over a chosen observable#cite(label("shann
 )
 
 #v(0.4em)
-Both have one bit of marginal entropy. Knowing the previous branch predicts the next one only in the alternating sequence.
+Sample a random position. Both models give one bit of marginal entropy. In which one does the previous branch predict the next?
 
 == Mutual Information
 
@@ -263,7 +264,7 @@ An example outcome is the fraction using the shorter branch after a fixed warm-u
 
 == What Explains the Pattern?
 
-#lead[An explanation connects the rules, the dynamics and the evidence]
+#lead[If traffic still concentrates without a trail signal, what else could explain it?]
 
 - Identify the interaction that could produce the collective pattern.
 - Change a parameter or remove a mechanism and compare trajectories.
