@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Build the plots and worked network examples for T-13 and T-14."""
+"""Build the plots and worked network examples for T-12 through T-14."""
+import csv
+from decimal import Decimal as D, localcontext
 from itertools import combinations
-from math import cos, pi, sin
+from math import cos, pi, sin, log2, fsum, hypot
 from pathlib import Path
 
 from diagram_support import ACCENT, INK, text, save_svg
@@ -11,12 +13,19 @@ TEAL = "#167969"
 GRID = "#d1dcde"
 
 
-def orbit(r, initial, steps):
-    states = [initial]
-    for _ in range(steps):
-        x = states[-1]
-        states.append(r * x * (1 - x))
-    return states
+def logistic(x, r):
+    return r * x * (1 - x)
+
+
+def orbit(r, initial, steps, precision=90):
+    """Include step zero. Decimal strings avoid injecting input rounding noise."""
+    with localcontext() as ctx:
+        ctx.prec = precision
+        rate = D(str(r))
+        states = [D(str(initial))]
+        for _ in range(steps):
+            states.append(logistic(states[-1], rate))
+        return states
 
 
 def line(start, end, color=INK, width=2):
@@ -62,50 +71,138 @@ def axes(x, y, width, height, x_ticks, y_ticks, x_label="", y_label=""):
     return "".join(elements)
 
 
-def trace(r, initial, x, y, width, height, start, end, color, dash="none"):
-    states = orbit(r, initial, end)
-    points = [
-        (x + width * (t - start) / (end - start), y + height * (1 - states[t]))
-        for t in range(start, end + 1)
-    ]
-    return polyline(points, color, dash=dash)
+Y_TICKS = [(0, "0"), (.5, "0.5"), (1, "1")]
+RATES = ("2.8", "3.2", "3.9")
+DATA = IMAGES.parent / "data"
 
 
 def logistic_plots():
     destination = IMAGES / "T-13"
+    DATA.mkdir(exist_ok=True)
+    runs = [orbit(r, "0.23", 64) for r in RATES]
+    nearby = orbit("3.9", "0.230001", 64)
+    with (DATA / "logistic.csv").open("w", newline="") as out:
+        writer = csv.writer(out, lineterminator="\n")
+        writer.writerow(["t", *(f"r={r} x0=0.23" for r in RATES), "r=3.9 x0=0.230001"])
+        for t, values in enumerate(zip(*runs, nearby)):
+            writer.writerow([t, *(f"{value:.18f}" for value in values)])
+
+    # The function graph is continuous in x. Its iterates are discrete in t.
+    a, b, w, h = 70, 52, 866, 274
+    xy = lambda x, y: (a + w*x, b + h*(1-y))
+    graph = axes(a, b, w, h, Y_TICKS, Y_TICKS, "x", "f(x)")
+    graph += polyline([xy(0, 0), xy(1, 1)], INK, 2, "8 6")
+    for r, col in zip((2.8, 3.2, 3.9), (TEAL, "#6451a4", "#c65c12")):
+        graph += polyline([xy(i/500, logistic(i/500, r)) for i in range(501)], col, 4)
+        graph += dot(xy(1-1/r, 1-1/r), 5, col, "#fff")
+    for i, (name, col) in enumerate([("y = x", INK), ("r = 2.8", TEAL),
+                                    ("r = 3.2", "#6451a4"), ("r = 3.9", "#c65c12")]):
+        x = 183 + i * 196
+        graph += polyline([(x, 21), (x+45, 21)], col, 4, "8 6" if not i else "none")
+        graph += text(x+55, 28, name, 23, "start", col)
+    save_svg(destination / "logistic-function.svg", graph, 395)
+
     plots = []
-    for index, (r, title) in enumerate([(2.8, "Fixed point"), (3.2, "Two-cycle"), (3.9, "Irregular")]):
-        x, y, w, h = 63 + 333 * index, 82, 240, 178
-        plots.append(text(x + w / 2, 36, f"{title} · r={r}", 25))
-        plots.append(axes(x, y, w, h, [(0, "40"), (1, "64")],
-                          [(0, "0"), (.5, "0.5"), (1, "1")], "step", "state"))
-        plots.append(trace(r, .23, x, y, w, h, 40, 64, TEAL))
-    save_svg(destination / "logistic-trajectories.svg", "".join(plots), 330)
+    for i, (r, run, title, col) in enumerate(zip(
+        RATES, runs, ("Fixed point", "Period two", "Irregular"),
+        (TEAL, "#6451a4", "#c65c12"),
+    )):
+        x, y, w, h = 53 + 333*i, 74, 257, 202
+        plots.append(text(x+w/2, 28, f"{title} · r = {r}", 23))
+        plots.append(axes(x, y, w, h, [(j/32, str(j)) for j in range(0,33,8)],
+                          Y_TICKS, "t", "x(t)"))
+        for t in range(33):
+            plots.append(dot((x + w*t/32, y + h*(1-float(run[t]))), 3.65, col))
+    save_svg(destination / "logistic-trajectories.svg", "".join(plots), 342)
 
-    x, y, w, h = 89, 84, 850, 220
-    plots = [axes(x, y, w, h, [(0, "0"), (.5, "30"), (1, "60")],
-                  [(0, "0"), (.5, "0.5"), (1, "1")], "step", "state")]
-    for col, init, dash, key_x in [(TEAL, .23, "none", 320), (ACCENT, .230001, "7 6", 650)]:
-        plots.append(trace(3.9, init, x, y, w, h, 0, 60, col, dash))
-        plots.append(polyline([(key_x - 120, 35), (key_x - 75, 35)], col, dash=dash))
-        plots.append(text(key_x, 42, f"initial {init}", 23))
-    save_svg(destination / "logistic-sensitivity.svg", "".join(plots), 373)
+    # Plot absolute separation rather than two nearly superposed time series.
+    x, y, w, h = 95, 55, 855, 233
+    ticks = [(k / 7, "10⁻" + "⁰¹²³⁴⁵⁶⁷"[7 - k]) for k in (0, 2, 4, 6)] + [(1, "1")]
+    plot = axes(x, y, w, h, [(t/60,str(t)) for t in range(0,61,10)],
+                ticks, "t", "Absolute separation (log scale)")
+    for t, (u, v) in enumerate(zip(runs[-1][:61], nearby)):
+        d = abs(u-v)
+        assert D("1e-7") <= d <= 1
+        plot += dot((x + w*t/60, y - h*float(d.log10())/7), 4.2, TEAL)
+    save_svg(destination / "logistic-sensitivity.svg", plot, 356)
 
-    x, y, w, h = 89, 40, 850, 252
-    plot = axes(x, y, w, h, [(0, "2.8"), (1/3, "3.2"), (2/3, "3.6"), (1, "4.0")],
-                [(0, "0"), (.5, "0.5"), (1, "1")], "parameter r", "state")
-    # Round to plot pixels so repeated points render as a single mark.
-    marks = set()
-    for i in range(801):
-        r = 2.8 + 1.2 * i / 800
-        for state in orbit(r, .23, 356)[301:]:
-            marks.add((round(x + w * i / 800), round(y + h * (1 - state))))
-    points = "".join(f"M{px},{py}h.5" for px, py in sorted(marks))
-    plot += (
-        f'<path d="{points}" stroke="{TEAL}" stroke-width="1.5" '
-        'stroke-linecap="round" opacity=".8"/>'
-    )
-    save_svg(destination / "logistic-bifurcation.svg", plot, 363)
+    # 1201 decimal parameter values. Each column represents one value of r.
+    x, y, w, h = 70, 45, 893, 292
+    plot = axes(x, y, w, h, [(i/6, f"{2.8 + .2*i:.1f}") for i in range(7)],
+                Y_TICKS, "r", "x(t)")
+    marks = []
+    for i in range(1201):
+        r = D("2.800") + D(i) / 1000
+        # On [0,1] the derivative has magnitude at most 4. Even 4**1128
+        # can amplify rounding by fewer than 680 decimal orders of magnitude.
+        # Keep a generous margin beyond the resolution used to draw each mark.
+        states = orbit(r, "0.23", 1128, precision=720)[1001:]
+        # Merge identical marks at drawing resolution only after iteration.
+        for py in sorted({round(y+h*(1-float(s)), 2) for s in states}):
+            marks.append(f"M{x+w*i/1200:.2f},{py:.2f}h.04")
+    plot += (f'<path d="{"".join(marks)}" stroke="{TEAL}" stroke-width="1.25" '
+             'stroke-linecap="round" opacity=".8"/>')
+    save_svg(destination / "logistic-bifurcation.svg", plot, 406)
+
+
+def binary_entropy(p):
+    if not 0 <= p <= 1:
+        raise ValueError("Probability outside [0,1]")
+    return -fsum(q*log2(q) for q in (p, 1-p) if q)
+
+
+def response(s, theta):
+    return s**2 / (s**2 + theta**2)
+
+
+def choice_plots():
+    x, y, w, h = 100, 60, 810, 318
+    def point(p, value):
+        return x + w*p, y + h*(1-value)
+
+    ticks = [(j/4, str(j/4)) for j in range(5)]
+    plot = axes(x, y, w, h, ticks, Y_TICKS, "p = P(left)", "H(X) in bits")
+    plot += polyline([point(i/500, binary_entropy(i/500)) for i in range(501)], TEAL, 4)
+    for p in (0, .1, .5, .9, 1):
+        value = binary_entropy(p)
+        px, py = point(p, value)
+        plot += dot((px,py), 7, ACCENT, "#fff")
+        if p in (.1,.9):
+            plot += text(px + (20 if p < .5 else -20), py + 12, f"{value:.3f}", 27,
+                         "start" if p < .5 else "end")
+    save_svg(IMAGES / "T-13/binary-entropy.svg", plot, 450)
+
+    plot = axes(x, y, w, h, [(j/8,str(j)) for j in range(0,9,2)],
+                Y_TICKS, "Stimulus s", "P(start)")
+    plot += polyline([point(.25,0),point(.25,1)], "#697877", 2, "5 6")
+    for theta, col, off in [(1, TEAL, -43), (4, "#c65c12", 39)]:
+        plot += polyline([point(i/400, response(i/50, theta)) for i in range(401)], col, 5)
+        plot += text(*point(.78, response(6.24, theta)-.1), f"θ = {theta}", 30, "start", col)
+        value = response(2, theta)
+        px, py = point(.25, value)
+        plot += dot((px,py), 8, col, "#fff")
+        plot += text(px+46, py+off, str(value), 27)
+    save_svg(IMAGES / "T-12/response-threshold.svg", plot, 450)
+
+
+def bridge():
+    """Between the two junctions the straight branch is L and the bypass 2L."""
+    left, top, length = 300, 85, 400
+    right = left + length
+    bottom = top + length/2
+    short = [(left, top), (right, top)]
+    long = [(left, top), (left, bottom), (right, bottom), (right, top)]
+    def distance(nodes):
+        return sum(hypot(a-c, b-d) for (a,b),(c,d) in zip(nodes, nodes[1:]))
+    assert distance(long) == 2*distance(short)
+    body = line((143,top),(left,top),INK,6) + line((right,top),(857,top),INK,6)
+    body += polyline(long, "#c65c12", 8) + polyline(short, TEAL, 8)
+    for x in (left,right):
+        body += dot((x,top),11,INK)
+    body += text(73,top+11,"Nest",40) + text(926,top+11,"Food",40)
+    body += text(500,49,"Short branch · L",39,"middle",TEAL)
+    body += text(500,345,"Long branch · 2L",39,"middle","#a94d0a")
+    save_svg(IMAGES / "T-12/double-bridge.svg", body, 367)
 
 
 def draw_network(positions, edges, source=None, shortcuts=(), centre=None):
@@ -131,6 +228,30 @@ def ring(n, centre_x, centre_y, radius):
     ]
 
 
+FLEET = {
+    # Undirected edges, source, relay removed during the exercise.
+    "Path": ({(i, i + 1) for i in range(5)}, 0, 2),
+    "Star": ({(0, i) for i in range(1, 6)}, 1, 0),
+}
+
+
+def distances(edges, source, offline=None):
+    """Synchronous flood. The first arrival follows a shortest path."""
+    graph = {}
+    for a, b in edges:
+        if offline not in (a, b):
+            graph.setdefault(a, []).append(b)
+            graph.setdefault(b, []).append(a)
+    reached = {source: 0}
+    queue = [source]
+    for node in queue:
+        for neighbour in graph.get(node, ()):
+            if neighbour not in reached:
+                reached[neighbour] = reached[node] + 1
+                queue.append(neighbour)
+    return reached
+
+
 def metrics(n, edges):
     neighbours = [set() for _ in range(n)]
     for a, b in edges:
@@ -142,12 +263,7 @@ def metrics(n, edges):
         pairs = list(combinations(adjacent, 2))
         if pairs:
             clustering += sum(b in neighbours[a] for a, b in pairs) / len(pairs)
-        reached = {node: 0}
-        queue = [node]
-        for a in queue:
-            for b in neighbours[a] - reached.keys():
-                reached[b] = reached[a] + 1
-                queue.append(b)
+        reached = distances(edges, node)
         if len(reached) != n:
             raise ValueError("The mean shortest path here requires a connected graph.")
         total_distance += sum(reached.values())
@@ -160,6 +276,8 @@ def flock_neighbours():
                (12, 49), (-13, -52), (81, -26), (-92, 24)]
     bird = "M-9 -5 Q-3 -5 0 0 Q4 -8 12 -8 Q6 -4 1 4 Q-4 0 -9 -5Z"
     marks = []
+    counts = [sum(scale * hypot(x, y) <= 65 for x, y in offsets) for scale in (1, 2)]
+    assert counts == [6, 2]
     for centre, scale, label in [(248, 1, "Compact flock"), (746, 2, "Same flock, spread out")]:
         marks.append(text(centre, 28, label, 26))
         marks.append(f'<circle cx="{centre}" cy="150" r="65" fill="#edf3f4" '
@@ -175,8 +293,8 @@ def network_plots():
     destination = IMAGES / "T-14"
     path = [(65 + i * 75, 164) for i in range(6)]
     star = [(740, 164), *ring(5, 740, 164, 92)]
-    compare = draw_network(path, {(i, i + 1) for i in range(5)}, source=0)
-    compare += draw_network(star, {(0, i) for i in range(1, 6)}, source=1)
+    compare = draw_network(path, FLEET["Path"][0], source=FLEET["Path"][1])
+    compare += draw_network(star, FLEET["Star"][0], source=FLEET["Star"][1])
     compare += text(252, 50, "Path", 28) + text(740, 50, "Star", 28)
     save_svg(destination / "same-rule.svg", compare, 285)
 
@@ -204,5 +322,7 @@ def network_plots():
 
 if __name__ == "__main__":
     logistic_plots()
+    choice_plots()
+    bridge()
     network_plots()
     flock_neighbours()
