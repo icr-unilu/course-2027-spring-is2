@@ -30,6 +30,12 @@ Open `slides.pdf` to view the generated slides.
 
 If the repository contains a `slides-template.typ` file (older versions of this template), you can rename or copy it to start your deck. The primary file in this repo is `course-presentation.typ`.
 
+Rebuilding the IS2 figures
+--------------------------
+Run `python3 scripts/rebuild.py` after changing a calculation. Run
+`python3 scripts/rebuild.py --check` to compare a clean build with the stored
+figures and tables. See the [generation notes](scripts/README.md) for parameters and sources.
+
 Customizing the template
 ------------------------
 - Change theme tokens in `themes/theme.typ` (colors, fonts, spacing).

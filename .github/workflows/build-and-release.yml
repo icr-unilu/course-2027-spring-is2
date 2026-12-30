@@ -45,6 +45,9 @@ jobs:
         with:
           python-version: '3.x'
 
+      - name: Verify generated figures and worked examples
+        run: python3 scripts/rebuild.py --check
+
       - name: Install Touying Exporter
         run: pip install touying
         
