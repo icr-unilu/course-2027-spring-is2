@@ -7,15 +7,17 @@
 
 #show: embodied-theme.with([Robot Controller Architectures])
 
+#let control = json("data/examples.json").control
+
 #title-slide()
 
 = Deliberative Control
 
-== What Lives Inside the Agent?
+== The Controller in the Perception–Action Loop
 
 #agent-environment(height: 6.75cm)
 
-#caption[Which component transforms the next reading into a wheel command? Can it act while the planner is busy?]
+#caption[The controller maps the history of observations to actions. Its internal organisation determines when a new reading can affect the next command.]
 
 == Two Decisions on Different Timescales
 
@@ -25,7 +27,7 @@
 )
 
 #v(0.5em)
-The planner needs a new route. Can the wheels wait for the answer?
+The time available for braking imposes a bound on response time. A route search may take longer than this bound.
 
 == Sense–Plan–Act
 
@@ -40,7 +42,7 @@ A central model supports reasoning across multiple actions. Planning latency and
 
 == Where Deliberation Helps
 
-#lead[What can the robot rule out before it moves?]
+#lead[A transition model supports reasoning about the consequences of candidate actions]
 
 - The robot can look ahead to avoid a route that ends at a blocked door.
 - Explicit action models expose why opening the door must precede crossing it.
@@ -79,7 +81,7 @@ Behaviours can have different activation conditions and propose conflicting comm
 
 == Exercise: Opposing Directions
 
-#lead[Two controllers both return zero. Did they make the same decision?]
+#lead[Compare velocity averaging with a controller that gives priority to stopping]
 
 #lesson-table((1fr, 1fr, 1.25fr, 1.3fr),
   table.header([Tick], [Goal], [Avoidance], [Clearance]),
@@ -92,16 +94,28 @@ Behaviours can have different activation conditions and propose conflicting comm
 2. Repeat with a rule that commands a stop whenever clearance is critical.
 3. Which tick lets an observer distinguish the controllers?
 
+== Arbitration and Fusion at Critical Clearance
+
+#lead[The first tick alone leaves the coordination rule ambiguous]
+
+#lesson-table((1fr, 1.8fr, 1.8fr),
+  table.header([Tick], [Mean velocity], [Stop priority]),
+  ..control.rows.flatten(),
+)
+
+#v(0.45em)
+A weighted average can cancel two commands without enforcing a stop. At the second tick the avoidance command weakens and the average points forward, even though clearance remains critical.
+
 == Subsumption
 
-#lead[Which command reaches the wheels when both behaviours are active?]
+#lead[Higher layers can modify signals in lower layers]
 
 - Build layers that implement progressively richer competences.
 - Behaviours can run concurrently in asynchronous modules.
 - A suppressor replaces an input signal. An inhibitor blocks an output for a limited time#cite(label("brooks1986layered")).
 
 #v(0.45em)
-In ARGoS3 Lab 02 the highest front reading is 0.25. Which behaviour commands the wheels at threshold 0.18? What changes at 0.30?
+In ARGoS3 Lab 02 a reading of 0.25 selects *#control.first* at threshold 0.18 and *#control.second* at threshold 0.30.
 
 == Suppression at the Motor Controller Input
 
@@ -119,7 +133,7 @@ In ARGoS3 Lab 02 the highest front reading is 0.25. Which behaviour commands the
 
 == The Executive Connects Decisions
 
-#lead[What can the next skill assume when the current one finishes?]
+#lead[Each skill has preconditions, termination conditions and observable outcomes]
 
 - Start the next skill when its preconditions are met.
 - Interpret skill status such as running, succeeded or blocked.
@@ -138,7 +152,7 @@ The executive needs a definition of success for each skill. Reaching C and dropp
 )
 
 #v(0.45em)
-Which layer could keep the robot stopped if the planner took ten seconds to reply?
+While a new route is computed, the executive can suspend the current skill and motion control can maintain a stop.
 
 == Exercise: A Stuck Door at B
 
@@ -156,6 +170,3 @@ Which layer could keep the robot stopped if the planner took ten seconds to repl
   [Reactive / behaviour-based], [Respond quickly using current sensing], [Coordinate local behaviours towards longer-term goals],
   [Hybrid], [Combine look-ahead with timely local feedback], [Specify interfaces, responsibilities and failure handling],
 )
-
-#v(0.45em)
-#lead[Which message should the executive send when a door stays blocked?]

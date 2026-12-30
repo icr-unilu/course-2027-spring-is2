@@ -10,6 +10,8 @@
   "' height='" + str(height) + "' rx='12' class='" + style + "'/>"
 )
 
+#let navigation = json("../data/examples.json").search
+
 #let belval-map(height: 6.6cm, door: "door", detour: false) = {
   let route-edge(d, highlighted: false, blocked: false) = {
     let color = if highlighted { "#eb811b" } else { "#53666a" }
@@ -27,8 +29,8 @@
     route-edge("M514 77 L846 165", blocked: door == "blocked") +
     route-edge("M154 181 L466 270", highlighted: detour) +
     route-edge("M514 270 L846 181", highlighted: detour) +
-    svg-text(305, 98, "2") + svg-text(697, 98, "2") +
-    svg-text(304, 263, "3") + svg-text(703, 263, "3") +
+    svg-text(305, 98, navigation.costs.AB) + svg-text(697, 98, navigation.costs.BC) +
+    svg-text(304, 263, navigation.costs.AD) + svg-text(703, 263, navigation.costs.DC) +
     svg-rect(619, 96, 15, 21, style: "accent") +
     svg-text(633, 158, door, style: "small") +
     waypoint(130, 173, "A") + waypoint(490, 70, "B") +
@@ -102,38 +104,14 @@
     height: height,
   )
 }
-#let rrt-step(height: 6.25cm) = {
-  let point(x, y, color) = (
-    "<circle cx='" + str(x) + "' cy='" + str(y) + "' r='7' fill='" + color + "'/>"
-  )
-  diagram(
-    svg-rect(156, 27, 686, 281) +
-    "<rect x='420' y='78' width='145' height='163' rx='5' fill='#53666a'/>" +
-    "<text x='492' y='168' text-anchor='middle' style='fill:white;font-size:25px'>Obstacle</text>" +
-    "<path d='M241 231 L325 229 L378 274 L487 277 M325 229 L365 132' fill='none' stroke='#23373b' stroke-width='4'/>" +
-    "<path d='M487 277 L584 272' fill='none' stroke='#eb811b' stroke-width='6'/>" +
-    "<path d='M584 272 L722 263' fill='none' stroke='#eb811b' stroke-width='3' stroke-dasharray='8 6'/>" +
-    point(241, 231, "#23373b") + point(325, 229, "#23373b") +
-    point(378, 274, "#23373b") + point(365, 132, "#23373b") +
-    point(487, 277, "#23373b") + point(584, 272, "#eb811b") +
-    point(722, 263, "#eb811b") + point(745, 111, "#23373b") +
-    svg-text(245, 208, "Start", style: "small") +
-    svg-text(490, 301, "Nearest", style: "small") +
-    svg-text(615, 299, "New vertex", style: "small") +
-    svg-text(723, 246, "Sample", style: "small") +
-    svg-text(745, 91, "Goal", style: "small"),
-    height: height,
-  )
-}
+#let rrt-step(height: 6.25cm) = align(center, image(
+  "../images/T-09/rrt-step.svg", width: 100%, height: height, fit: "contain",
+  alt: "The nearest tree vertex extends towards the sample, passing below the obstacle.",
+))
+
 #let exploration-map(height: 6.9cm) = {
-  let rows = (
-    "######???",
-    "#....A???",
-    "#..#.#???",
-    "#R.#..???",
-    "#....B???",
-    "######???",
-  )
+  let rows = navigation.grid
+
   let fills = (
     "#": "#53666a",
     ".": "#f8fafb",
@@ -236,15 +214,11 @@
     height: height,
   )
 }
-#let double-bridge(height: 6.5cm) = diagram(
-  "<path d='M205 173 H275 L360 103 H640 L725 173 H795' fill='none' stroke='#53666a' stroke-width='5'/>" +
-  "<path d='M205 173 H275 L340 259 H660 L725 173 H795' fill='none' stroke='#53666a' stroke-width='5'/>" +
-  svg-rect(62, 132, 143, 82) + svg-text(133, 182, "Nest") +
-  svg-rect(795, 132, 143, 82) + svg-text(867, 182, "Food") +
-  svg-text(500, 78, "Short branch") +
-  svg-text(500, 298, "Long branch"),
-  height: height,
-)
+#let double-bridge(height: 6.5cm) = align(center, image(
+  "../images/T-12/double-bridge.svg", width: 100%, height: height, fit: "contain",
+  alt: "The short branch connects the junctions directly. The detour has twice its length.",
+))
+
 #let retrieval-controller(height: 6.7cm) = {
   let state(x, y, label) = svg-rect(x, y, 150, 58) + svg-text(x + 75, y + 38, label)
   diagram(

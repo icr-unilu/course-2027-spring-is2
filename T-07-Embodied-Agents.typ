@@ -99,7 +99,7 @@ The front sensor reports an obstacle 80 cm away.
 )
 
 #v(0.5em)
-Which observation, or which part of the robot’s recent history, could distinguish these situations?
+This is *perceptual aliasing*. Distinct states produce the same observation, even though they call for different actions.
 
 == The Body Changes the Task
 
@@ -113,14 +113,14 @@ A corridor that looks passable on the map may be too narrow for a loaded robot.
 
 == Feedback and Operating Conditions
 
-#lead[The wheels have turned once. How far did the robot move?]
+#lead[For pure rolling, a wheel of radius $r$ advances $r Delta phi$ as it turns through $Delta phi$ radians]
 
 - Wheel slip changes the relation between commanded and actual motion.
 - Feedback lets the controller correct some deviations as it moves.
 - The robot's operating conditions specify where its sensing and motion can be expected to work.
 
 #v(0.4em)
-If both wheels slip, can wheel encoders alone reveal the error?
+Encoders measure rotation. A landmark provides an independent estimate of displacement when both wheels slip.
 
 = A Brief History of Robotics
 
@@ -153,17 +153,17 @@ If both wheels slip, can wheel encoders alone reveal the error?
 
 = Braitenberg Vehicles
 
-== Predict the First Turn
+== Exercise: Braitenberg Vehicles
 
 #braitenberg-vehicles()
 
-#caption[The left sensor receives more light. Excitation speeds up the connected wheel and inhibition slows it down. Which wheel turns faster in each case?]
+#caption[The left sensor receives more light. Excitation speeds up the connected wheel and inhibition slows it down. For each vehicle, derive the relative wheel speeds and the direction of the turn.]
 
 == Four Circuits, Four Behaviours
 
 #braitenberg-vehicles(reveal-turn: true)
 
-#caption[The slower wheel lies on the inside of the turn. Vehicles 2b and 3a both turn left. How do their speeds change as they approach the light?#cite(label("braitenberg1984vehicles"))]
+#caption[The slower wheel is on the inside of the turn. Vehicles 2b and 3a both turn towards the light. As illumination increases, 2b accelerates and 3a slows down#cite(label("braitenberg1984vehicles")).]
 
 == Try It: Braitenberg Playground
 
@@ -187,9 +187,9 @@ The #link("https://www.webandcircuits.com/lab/vehicles/")[*Vehicle Builder Sandb
   card([Map frame], [A waypoint identifies the junction regardless of the robot's heading.]),
 )
 
-== What Should the Robot Estimate?
+== State Estimation for Control
 
-#lead[Choose the estimate that the next decision needs]
+#lead[The task determines which state variables matter]
 
 - *For stopping:* distance to obstacles along the current direction of travel.
 - *For following a route:* pose relative to the next waypoint.
@@ -206,7 +206,7 @@ These estimates use different evidence and may be updated at different rates.
 2. Name a relevant physical limit of the body.
 3. Choose an action when visibility is poor and an action when the path becomes obstructed.
 
-== Debrief: Which Loop Closes?
+== Navigation and Motion Control
 
 #pair(
   card([Navigation], [At the junction, choose a corridor using the current route and what is known about access.]),
@@ -214,11 +214,9 @@ These estimates use different evidence and may be updated at different rates.
 )
 
 #v(0.5em)
-If the planner takes another second to respond, which part of the system must still react?
+The motion controller can brake when an obstacle appears, even while the planner is computing a new route.
 
-== Where the Next Lectures Start
-
-#lead[What changes when other robots use the same corridor?]
+== From Individual to Collective Behaviour
 
 - *Planning and navigation* select actions and find a feasible route.
 - *Control and learning* determine how the robot executes a skill and improves it through experience.

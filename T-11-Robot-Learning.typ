@@ -7,17 +7,19 @@
 
 #show: embodied-theme.with([Robot Learning])
 
+#let learning = json("data/examples.json").learning
+
 #title-slide()
 
-= What Can a Robot Learn?
+= Learning in Robotics
 
 == Learning Within the Control Loop
 
 #agent-environment(height: 6.7cm)
 
-#caption[The robot missed the dock. Did it misidentify the dock, mispredict its motion or choose the wrong action?]
+#caption[A failed docking attempt may originate in object recognition, the model of the robot’s motion or the policy that selected the approach.]
 
-== What Changes With Experience?
+== Learning Perception, Dynamics and Policies
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.55cm, align: top,
   card([Perception], [Recognise the dock from camera images.]),
@@ -28,7 +30,7 @@
 #v(0.5em)
 The same robot can combine learned and hand-designed components#cite(label("kober2013robotics")).
 
-== What Supervision Is Available?
+== Sources of Supervision
 
 #lesson-table((1.35fr, 1.85fr, 2.05fr),
   table.header([Learning approach], [Available signal], [Example]),
@@ -48,7 +50,7 @@ Demonstrations can also provide labelled actions for learning a policy.
 )
 
 #v(0.55em)
-#lead[Who demonstrates how to recover from a poor approach?]#cite(label("ross2011imitation"))
+In DAgger, the learner visits states under its own policy and an expert labels actions in those states. This adds recovery examples to the training set#cite(label("ross2011imitation")).
 
 = Reinforcement Learning
 
@@ -56,7 +58,7 @@ Demonstrations can also provide labelled actions for learning a policy.
 
 #belval-map(door: "open", height: 5.7cm)
 
-#caption[Edge labels give travel costs. If a learning agent only pays per move, will it prefer the same route as the planner?]
+#caption[Both routes from A to C require two moves. Their travel costs, given by the edge labels, differ.]
 
 == An Episodic Decision Model
 
@@ -81,7 +83,7 @@ If the door can close, is the waypoint alone still a Markov state?
 
 == Policy, Reward and Return
 
-#lead[Does a reward per move capture travel cost?]
+#lead[The reward specifies which outcomes contribute to the objective]
 
 - A deterministic policy $pi(s)$ chooses an action. A stochastic policy assigns probabilities to actions.
 - The toy robot receives $-0.1$ per move and $+1$ for successful docking. Successful docking ends the episode.
@@ -93,11 +95,11 @@ If the door can close, is the waypoint alone still a Markov state?
 
 #delivery-episode()
 
-#caption[Both routes take two moves and a docking action. With the same rewards and discount, what incentive does the agent have to prefer B over D?]
+#caption[At $gamma = 0.9$, either route gives $G_0 = -0.1 - 0.9 times 0.1 + 0.9^2 times 1 = #learning.ret$. A fixed penalty per move makes the routes indistinguishable by return.]
 
-== What Does Q Represent?
+== The Action-Value Function
 
-#align(center)[$ Q^pi(s,a) = EE[G_t | S_t=s, A_t=a] $]
+#align(center)[$ Q^pi (s,a) = EE[G_t | S_t=s, A_t=a] $]
 
 - Start in state $s$ and take action $a$.
 - Follow policy $pi$ for the subsequent decisions.
@@ -139,9 +141,9 @@ Compute the target and the updated action value. How would the target change on 
 
 == Worked Update and Exploration
 
-#align(center)[$ y = -0.10 + 0.90 times 0.80 = 0.62 $]
+#align(center)[$ y = -0.10 + 0.90 times 0.80 = #learning.target $]
 
-#align(center)[$ Q_"new" = 0.20 + 0.50 times (0.62 - 0.20) = 0.41 $]
+#align(center)[$ Q_"new" = 0.20 + 0.50 times (#learning.target - 0.20) = #learning.q $]
 
 For successful docking, the target is $y=+1$.
 
@@ -153,7 +155,7 @@ For successful docking, the target is $y=+1$.
 
 == Generalisation and Transfer
 
-#lead[Would the same policy follow a track it has never seen?]
+#lead[Evaluate the policy on a circuit excluded from training]
 
 #grid(columns: (1fr, 1fr), column-gutter: 0.8cm, row-gutter: 0.42em, align: center,
   [*Training circuit*], [*Test circuit*],
@@ -165,11 +167,11 @@ For successful docking, the target is $y=+1$.
 
 #caption[Matteo Magnini, _Q-learning in Lua_, 2020, figs. 1–2. Both arenas are simulated in ARGoS.]
 
-*Domain randomisation* varies conditions during training#cite(label("tobin2017randomization")). A new track tests generalisation in simulation. What still needs a physical robot?
+*Domain randomisation* varies training conditions#cite(label("tobin2017randomization")). Transfer to hardware also depends on effects such as wheel slip and sensor latency.
 
-== What Counts as an Improvement?
+== Evaluating a Learned Controller
 
-#lead[Would you accept a faster policy if it collided more often?]
+#lead[Compare progress along the track and exposure to obstacles separately]
 
 In ARGoS3 Lab 03, freeze the learned Q-table. Run it and the hand-coded controller from the same starting poses.
 
@@ -177,7 +179,7 @@ In ARGoS3 Lab 03, freeze the learned Q-table. Run it and the hand-coded controll
 - Repeat training with different seeds. Reserve unseen poses for evaluation.
 
 #v(0.35em)
-Does a high proximity reading establish that a collision occurred?
+A high proximity reading is evidence of a nearby obstacle. Counting collisions requires a contact signal or a geometric test in the simulator.
 
 == Planning, Control and Learning at Belval
 
@@ -188,4 +190,4 @@ Does a high proximity reading establish that a collision occurred?
 )
 
 #v(0.5em)
-#lead[Which reward would make the cheaper route preferable when both take two moves?]
+With a reward proportional to the negative edge cost, the two routes to C produce different returns even though they have the same number of moves.

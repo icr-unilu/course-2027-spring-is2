@@ -6,9 +6,11 @@
 
 #show: embodied-theme.with([Planning])
 
+#let search = json("data/examples.json").search
+
 #title-slide()
 
-= What Is a Plan?
+= Classical Planning
 
 == The Delivery Goal
 
@@ -18,7 +20,7 @@
 
 == State, Actions and Goal
 
-#lead[What must change for the parcel to count as delivered?]
+#lead[Reaching C with the parcel still on board leaves the goal unsatisfied]
 
 - *Initial state:* facts at the start, including location and door status.
 - *Actions:* choices available in a state, with specified effects and optionally costs.
@@ -27,7 +29,7 @@
 #v(0.35em)
 A plan is valid when every step is applicable and the final state satisfies the goal#cite(label("omicini2025planning")).
 
-== When Is Classical Planning a Useful Model?
+== Assumptions of Classical Planning
 
 #grid(columns: (1fr, 1fr, 1fr), gutter: 0.55cm, align: top,
   card([Known initial state], [The model identifies the relevant facts at the start.]),
@@ -36,7 +38,7 @@ A plan is valid when every step is applicable and the final state satisfies the 
 )
 
 #v(0.55em)
-Another robot closes the door while we approach. Which assumption fails?#cite(label("russell2021aima"))
+Another robot closing the door between two actions introduces an *exogenous event*. The predicted state may then differ from the actual state#cite(label("russell2021aima")).
 
 == Three Levels of Planning
 
@@ -47,7 +49,7 @@ Another robot closes the door while we approach. Which assumption fails?#cite(la
 )
 
 #v(0.55em)
-“Go to C” can be one action in a task plan. What must a motion planner compute to realise it?#cite(label("lavalle2006planning"))
+A single task-level action such as “go to C” may require a sequence of waypoints and a collision-free trajectory through each corridor#cite(label("lavalle2006planning")).
 
 = Planning as Search
 
@@ -57,7 +59,7 @@ Another robot closes the door while we approach. Which assumption fails?#cite(la
 
 #belval-map(door: "open")
 
-#caption[Nodes are waypoints. Edges are available moves with travel costs.]
+#caption[Nodes are waypoints. Edge labels specify traversal costs. The layout is schematic.]
 
 == Uniform-Cost Search and A\*
 
@@ -71,16 +73,15 @@ A consistent heuristic satisfies $h(n) <= c(n,n') + h(n')$ and $h("goal")=0$. Wi
 
 == Trace A\* from A to C
 
-#lead[After expanding A, which node should be expanded next?]
+#lead[A\* orders the frontier by $f(n) = g(n) + h(n)$]
 
 #lesson-table((1.7fr, 1fr, 1fr, 1fr),
   table.header([Frontier], [$g$], [$h$], [$f$]),
-  [B via A], [2], [2], [4],
-  [D via A], [3], [1.5], [4.5],
+  ..search.first.flatten(),
 )
 
 #v(0.4em)
-Expanding B puts C on the frontier with $g=4$ and $h=0$. C comes out before D. The route via B costs 4. Would choosing the smallest $h$ alone have worked?
+Expanding B puts C on the frontier with $g=4$ and $h=0$. A\* selects C before D. Greedy best-first search would have selected D from A, since $h(D) < h(B)$.
 
 = Symbolic Action Models
 
@@ -132,8 +133,8 @@ These are grounded actions for the Belval instance. #raw("Delivered") abbreviate
 
 #code[#raw("Initial: {At(A), Carrying, ClosedBC}\nGoal:    {Delivered}", block: true)]
 
-1. Apply #raw("MoveAB"). Which facts now hold?
-2. At B, can the robot apply #raw("MoveBC") immediately?
+1. Write down the facts that hold after #raw("MoveAB").
+2. Identify the missing precondition of #raw("MoveBC") and an action that establishes it.
 3. Find a valid plan via the door and write the facts after #raw("Drop").
 
 #caption[Check your trace: the final state contains At(C), PassableBC and Delivered.]
@@ -158,7 +159,7 @@ In the #link("https://tuprolog.github.io/2p-kt/web-ide/")[*tuProlog Web IDE*], r
 
 = Executing a Plan
 
-== What Happens When the Door Is Blocked?
+== Replanning With a Blocked Corridor
 
 #lead[The robot is at B. The blockage cannot be cleared by opening the door]
 
@@ -172,12 +173,12 @@ In the #link("https://tuprolog.github.io/2p-kt/web-ide/")[*tuProlog Web IDE*], r
 
 #belval-map(door: "blocked", detour: true, height: 5.65cm)
 
-At B, the robot removes B–C from its map. Returning via A and D costs *8*.
+Removing B–C leaves a route from B via A and D with cost *#search.returning*.
 
 #v(0.25em)
-Total cost is *10*. An early warning at A would have reduced it to *6*.
+The total cost is *#search.late*, compared with *#search.early* if the blockage is known at A.
 
-== Sequence, Replanning or Policy?
+== Plans, Replanning and Policies
 
 #lesson-table((1fr, 2.15fr, 2.1fr),
   table.header([Approach], [Decision made in advance], [At execution]),
@@ -190,8 +191,6 @@ Total cost is *10*. An early warning at A would have reduced it to *6*.
 A closed-loop motion controller still executes each movement.
 
 == Planning Decisions at Belval
-
-#lead[Does reaching C prove that the parcel was delivered?]
 
 - Formulate the goal as delivered cargo, and represent the relevant state.
 - Search the route graph and model door operations that change access.
