@@ -1,7 +1,7 @@
 #import "@preview/touying:0.7.4": themes
 #import themes.metropolis: title-slide
 #import "themes/embodied.typ": embodied-theme, lesson-table
-#import "slide-components.typ": lead, caption, pair, card, code
+#import "slide-components.typ": lead, caption, pair, card, code, commons-photo
 
 #import "themes/belval-incident.typ": incident-log
 
@@ -18,20 +18,23 @@
 #incident-log
 
 #v(0.5em)
-In Generative AI we asked whether the report followed from the log. Now trace what the client sends and what it accepts back.
+Which fields should the client send to the model? Which facts can it check directly against the log?
 
 == What Does the Client Call?
 
-#lead[An application calls a service that runs a model]
+#lead[What happens between a request and a report?]
 
-#grid(columns: (1fr, 1fr, 1fr), gutter: 0.6cm, align: top,
-  card([Client], [Builds the request, sends it and handles the response.]),
-  card([Service], [Accepts requests, schedules inference and reports errors or usage.]),
-  card([Model], [Generates candidate output from the supplied context.]),
+#grid(columns: (1.12fr, 1fr), gutter: 1.05cm, align: horizon,
+  [
+    The *client* selects the records it may share and sends a request.
+
+    The *service* schedules inference. The *model* generates a candidate report.
+
+    If the connection drops, can the client tell whether generation finished?
+  ],
+  commons-photo("T-16/racks", "Rows of physical server racks in a data centre",
+    "Datacenter_Server_Racks_(22370909788).jpg", "Carl Lender", height: 6.4cm),
 )
-
-#v(0.5em)
-The incident reporter sends the instructions and the evidence it is allowed to share. It checks the response before presenting it.
 
 == Local Server, Hosted API or Gateway?
 
@@ -49,14 +52,14 @@ Ollama can serve a model locally. OpenRouter is an example of a gateway#cite(lab
 
 == Compatibility
 
-#lead[Matching request shapes is a starting point]
+#lead[Can we switch providers by changing only the base URL?]
 
 - Check the endpoint, authentication and deployed model identifier.
 - Verify support for streaming, structured output and tool calls.
 - Inspect errors, finish reasons and usage fields on the actual endpoint.
 
 #v(0.5em)
-A compatible client library may still need a small provider adapter.
+Send the same short request to each endpoint. Which fields can your client safely rely on?
 
 == A Chat Request (Part I)
 
@@ -96,19 +99,19 @@ curl -fsS http://localhost:11434/api/chat \
 
 == Conversation State
 
-#lead[A follow-up requires the relevant earlier messages]
+#lead[Which robot does the last question refer to?]
 
 #code[
 ```text
 system     Summarise only facts supported by the log.
 user       R07 reported a blockage at 14:26 and resumed at 14:29.
-assistant  R07 reported a blockage at 14:26 and resumed at 14:29.
+assistant  Delivery resumed three minutes after the report.
 user       Which robot is this report about?
 ```
 ]
 
 #v(0.5em)
-For a stateless chat endpoint, the client sends the relevant history again. Bound its size as the conversation grows.
+A stateless endpoint sees only the messages in the new request. Try omitting the first user message. Can the client still justify the ID?
 
 = Designing the Client
 
@@ -147,14 +150,18 @@ Synchronous versus asynchronous I/O is a separate choice. Accumulate fragments a
 
 == Latency, Limits and Cost
 
-#lead[Measure the complete workflow]
+#lead[What does one completed report cost?]
 
-- Record latency to first content and to completion when streaming.
-- Count requests and generated tokens, including eligible retries.
-- Check quotas and route-specific prices before estimating cost.
+#lesson-table((1.2fr, 1fr, 1.9fr, 1.3fr),
+  table.header([Token type], [Count], [Credits per million], [Credits]),
+  [Input], [2,000], [1], [0.0020],
+  [Output], [300], [5], [0.0015],
+)
 
-#v(0.5em)
-At illustrative rates of 1 credit per million input tokens and 5 per million output tokens, 2,000 input and 300 output tokens cost 0.0035 credits.
+#v(0.35em)
+At these illustrative rates, one attempt costs *0.0035 credits*. Which charges might recur if the client retries?
+
+Record time to first content and time to completion separately.
 
 == Timeouts and Retries
 
@@ -177,7 +184,7 @@ A timeout can occur after processing started. A new request may consume quota ag
 - Set an expiry and an access policy for cached records.
 
 #v(0.5em)
-A cached sample speeds up reruns while removing fresh sampling variability.
+A hundred cache hits replay one sample. How many independent generations have we observed?
 
 = Structured Output and Tools
 
@@ -213,23 +220,21 @@ When supported, request a schema from the API. For local Ollama, the chat `forma
 
 == Structured Output (Part III)
 
-#lead[Send a schema and still validate the returned record]
+#lead[A minimal schema for extracting the robot ID]
 
 #code[
 ```python
-# Reuse the local request's model, messages and stream fields.
-schema = {
-    "type": "object",
-    "properties": {"robot_id": {"type": "string"}},
-    "required": ["robot_id"],
-    "additionalProperties": False,
-}
-body = {**request_body, "format": schema}
+schema = {"type": "object",
+          "properties": {"robot_id": {"type": "string"}},
+          "required": ["robot_id"], "additionalProperties": False}
+prompt = "Extract robot_id as JSON. E41: R07 reported B-C blocked."
+body = {"model": "qwen3:4b", "stream": False, "format": schema,
+        "messages": [{"role": "user", "content": prompt}]}
 ```
 ]
 
 #v(0.5em)
-Send this body to the local chat endpoint. Parse the content as JSON and check that the ID occurs in the evidence.
+Send this body to the local chat endpoint. The string “R12” satisfies the field type. Would it pass a check against E41?
 
 == Tool Calling (Part I)
 
@@ -249,14 +254,14 @@ Model        R07 resumed three minutes after the blockage was logged.
 
 == Tool Calling (Part II)
 
-#lead[Keep the controller responsible for the boundary]
+#lead[Which calls should the application allow?]
 
 - Expose only the read-only operations needed for the report.
 - Validate the requested tool, arguments and authorization.
 - Bound tool calls and handle missing or ambiguous events explicitly.
 
 #v(0.4em)
-Distinguish a generated explanation from the record of which tools and inputs were actually used.
+If the model says it checked E43, where should we look for evidence of the call?
 
 == Model Context Protocol
 
@@ -270,7 +275,7 @@ Distinguish a generated explanation from the record of which tools and inputs we
 
 == What Can an Execution Trace Explain?
 
-#lead[Answer questions with evidence at the right level]
+#lead[Does one successful run explain how the application behaves?]
 
 #pair(
   card([Why this output?], [The report used two matching timestamps from the log and an elapsed-time tool. The trace can corroborate that sequence.]),
@@ -294,11 +299,11 @@ Intentional policy graphs relate such patterns to candidate goals. These goals a
 
 == Replaying a Run
 
-#lead[Log what you need to repeat the workflow or audit its result]
+#lead[Could a colleague reproduce the test without calling the provider?]
 
 - Record provider, model identifier and revision when available, request settings and prompts.
 - Record retrieved document versions, tool inputs and outputs, and validation outcomes.
-- Store latency, usage and errors separately from sensitive data and credentials.
+- Record latency, usage and errors. Exclude credentials and redact sensitive fields before logging.
 
 #v(0.4em)
 Compare repeated runs using the same inputs and checks. A reported seed alone does not control provider revisions or routing.
@@ -329,8 +334,14 @@ A fixture can feed all three cases to the client. A separate service test measur
 
 == An Auditable Incident Report
 
-#lead[An LLM call is one stage in a verifiable application]
+#lead[The report says “three minutes”. Can you show why?]
 
-- Make the request, response and failure cases explicit.
-- Validate outputs and tool calls at the application boundary.
-- Keep evidence that supports evaluation and replay.
+#lesson-table((1.1fr, 2.75fr),
+  table.header([Evidence], [What the operator can verify]),
+  [E41 and E43], [The records concern R07 at 14:26 and 14:29.],
+  [Tool trace], [The elapsed-time calculation returned 180 seconds.],
+  [Validation], [The client checked the event types and robot ID.],
+)
+
+#v(0.45em)
+Could we also claim the door was blocked for 180 seconds? Which two events would establish that?
